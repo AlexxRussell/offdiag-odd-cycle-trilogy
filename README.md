@@ -1,8 +1,10 @@
 # Exact Three-Color Ramsey Numbers R(C₅, C₇, C₇) = 25, R(C₅, C₉, C₉) = 33, and R(C₅, C₁₁, C₁₁) = 41 via an Asymmetric Independence Bridge and Second-Moment Edge Ceilings
 
-Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0
+Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0 ([Zenodo DOI 10.5281/zenodo.25295773](https://doi.org/10.5281/zenodo.25295773))
 
-[Read the paper](paper/offdiag-odd-cycle-trilogy.pdf) · [LaTeX source](paper/offdiag-odd-cycle-trilogy.tex) · [Citation metadata](ZENODO_METADATA.json)
+[Read the paper](paper/offdiag-odd-cycle-trilogy.pdf) · [LaTeX source](paper/offdiag-odd-cycle-trilogy.tex) · [Citation metadata](ZENODO_METADATA.json) · [Palomar metadata](formalization.yaml)
+
+> **Palomar branch (`palomar`):** This branch ports the archived Lean 4.33.1 formalization and companion modules (preserved immutably at tag [`v1.0.0`](https://github.com/AlexxRussell/offdiag-odd-cycle-trilogy/releases/tag/v1.0.0) and Zenodo [`10.5281/zenodo.25295773`](https://doi.org/10.5281/zenodo.25295773)) to Lean `4.37.0` with `module` headers, `OffDiagTrilogyChallenge.lean`, `OffDiagTrilogySolution.lean`, `comparator.json`, and `formalization.yaml` for independent verification on the Palomar Registry. Run `lake build OffDiagTrilogy OffDiagTrilogyChallenge OffDiagTrilogySolution` to build directly.
 
 We determine R(C₅, C₂ₖ₊₁, C₂ₖ₊₁) for k = 3, 4 and 5. The values are 25, 33 and 41, respectively. In a colouring avoiding the prescribed cycles on 8k + 1 vertices, we bound the independence number of every colour class by 3k. Local degree inequalities then bound the number of edges in each class. Together with companion extremal bounds for the two larger orders, these estimates contradict the total edge count. Four-block constructions give the matching lower bounds. The archive includes Lean proofs of all three equalities and explicit upper and lower statements.
 

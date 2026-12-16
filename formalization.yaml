@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Three-Color Ramsey Numbers R(C_5, C_7, C_7) = 25, R(C_5, C_9, C_9) = 33, and R(C_5, C_11, C_11) = 41"
+  description: >-
+    Formal proof in Lean 4 determining the exact off-diagonal three-colour Ramsey numbers
+    R(C_5, C_7, C_7) = 25, R(C_5, C_9, C_9) = 33, and R(C_5, C_11, C_11) = 41. In a colouring of
+    K_{8k+1} avoiding the prescribed odd cycles (k = 3, 4, 5), an asymmetric independence bridge
+    bounds the independence number of every colour class by 3k, and second-moment degree
+    inequalities bound the edge count in each colour class below (8k+1) choose 2. Four-block
+    constructions yield the matching lower bounds. Both the offDiagRamsey3 equalities and
+    definition-free symmetric colouring bounds are formally verified.
+  authors:
+    - "Alexander J. D. Russell"
+  license: "MIT"
+  responsible_maintainers:
+    - "Alexander J. D. Russell"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C55", "05D10", "05C38"]
+
+sources:
+  - title: "Exact Three-Color Ramsey Numbers R(C_5, C_7, C_7) = 25, R(C_5, C_9, C_9) = 33, and R(C_5, C_11, C_11) = 41 via an Asymmetric Independence Bridge and Second-Moment Edge Ceilings"
+    authors:
+      - "Alexander J. D. Russell"
+    id: "https://doi.org/10.5281/zenodo.25295773"
+    type: "paper"
+    location: "https://zenodo.org/records/25295773"
+    relationship: "formalizes"
+    note: "Co-released manuscript and formalization package (v1.0.0); this Palomar branch ports the archived Lean 4.33.1 proof and companion modules to Lean 4.37.0 with module headers."
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "A Regularity-Free Resolution of the Bondy-Erdos Three-Color Cycle Ramsey Conjecture"
+    authors:
+      - "Alexander J. D. Russell"
+    id: "https://doi.org/10.5281/zenodo.25295771"
+    type: "paper"
+    location: "https://zenodo.org/records/25295771"
+    relationship: "background"
+    note: "Companion paper supplying the extremal stability and odd-cycle edge bounds used for k = 4 and k = 5."
+  - title: "Small Ramsey Numbers"
+    authors:
+      - "Stanislaw P. Radziszowski"
+    id: "https://doi.org/10.37236/21"
+    type: "paper"
+    relationship: "background"
+    note: "Dynamic Survey DS1, Revision 18 (Table XII), where R(C_5, C_7, C_7) was listed as an open entry."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete formal proofs of R(C_5, C_7, C_7) = 25, R(C_5, C_9, C_9) = 33, and
+    R(C_5, C_11, C_11) = 41, expressed both via OffDiagOdd.offDiagRamsey3 and via definition-free
+    symmetric edge-colouring upper and lower bounds. All companion stability and edge-ceiling
+    modules are included directly in OffDiagTrilogy/.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6.3-Astra", "Anthropic Claude", "Google Gemini 4 Neon"]
+      framework: "Multi-agent proof search, adversarial auditing, and Lean 4 formalization workflow"
+      tool_setup: "Human-directed strategy, verification pipeline, and Lean 4 kernel checking"
+      cost:
+        wall_time: "Approximately 1 day including paper drafting and blind adversarial review"
+        spend_usd: "subscription-based"
+        hardware: "Local workstation (Apple Silicon Mac)"
+      prompting_notes: "Asymmetric independence bridge coupled with second-moment C_5-free and C_7-free edge ceilings."
+  spend_usd: "subscription-based"
+  notes: >-
+    The author directed problem formulation, proof strategy, literature checks, and verification.
+    Large language models assisted with proof search, case analysis, drafting, adversarial review,
+    and Lean 4 formalization. Every theorem in OffDiagTrilogySolution is independently verified by
+    the Lean kernel using only propext, Classical.choice, and Quot.sound.
+
+fidelity:
+  divergences: "None known. All three exact Ramsey equalities and six definition-free upper/lower bounds match the manuscript theorems verbatim."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Alexander J. D. Russell"
+  notes: >-
+    Independent stock Lean 4.33.1 verification (zero warnings, 14 standard axiom reports) plus
+    blind adversarial manuscript audit prior to Zenodo v1.0.0 release, followed by Lean 4.37.0
+    module-system port and full Palomar mechanical preflight.
+
+alignment:
+  namespace: "OffDiagOdd"
+  statements:
+    - source: "Theorem 1.1: R(C_5, C_7, C_7) = 25"
+      lean: "OffDiagOdd.trilogy_r_c5_c7_c7_eq_25"
+      module: "OffDiagTrilogySolution"
+      status: "proved"
+      note: "Exact evaluation together with definition-free raw bounds trilogy_raw_upper_c5_c7_c7 and trilogy_raw_lower_c5_c7_c7."
+    - source: "Theorem 1.2: R(C_5, C_9, C_9) = 33"
+      lean: "OffDiagOdd.trilogy_r_c5_c9_c9_eq_33"
+      module: "OffDiagTrilogySolution"
+      status: "proved"
+      note: "Exact evaluation together with definition-free raw bounds trilogy_raw_upper_c5_c9_c9 and trilogy_raw_lower_c5_c9_c9."
+    - source: "Theorem 1.3: R(C_5, C_11, C_11) = 41"
+      lean: "OffDiagOdd.trilogy_r_c5_c11_c11_eq_41"
+      module: "OffDiagTrilogySolution"
+      status: "proved"
+      note: "Exact evaluation together with definition-free raw bounds trilogy_raw_upper_c5_c11_c11 and trilogy_raw_lower_c5_c11_c11."
+
+acknowledgements: "Lean 4, Mathlib, and the Palomar verification toolchain."

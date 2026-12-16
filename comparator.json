@@ -1,0 +1,22 @@
+{
+  "challenge_module": "OffDiagTrilogyChallenge",
+  "solution_module": "OffDiagTrilogySolution",
+  "theorem_names": [
+    "OffDiagOdd.trilogy_r_c5_c7_c7_eq_25",
+    "OffDiagOdd.trilogy_r_c5_c9_c9_eq_33",
+    "OffDiagOdd.trilogy_r_c5_c11_c11_eq_41",
+    "OffDiagOdd.trilogy_raw_upper_c5_c7_c7",
+    "OffDiagOdd.trilogy_raw_lower_c5_c7_c7",
+    "OffDiagOdd.trilogy_raw_upper_c5_c9_c9",
+    "OffDiagOdd.trilogy_raw_lower_c5_c9_c9",
+    "OffDiagOdd.trilogy_raw_upper_c5_c11_c11",
+    "OffDiagOdd.trilogy_raw_lower_c5_c11_c11"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
