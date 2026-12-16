@@ -1,14 +1,15 @@
 module
 
 public import Mathlib
+public import OffDiagTrilogy.DefsCore
 
 @[expose] public section
 
 /-!
-# Off-Diagonal Three-Color Ramsey Numbers for Odd Cycles: Definitions & Universal Lower Bound
+# Off-Diagonal Three-Color Ramsey Numbers for Odd Cycles: Universal Lower Bound
 
-Defines the canonical 3-color off-diagonal Ramsey number `offDiagRamsey3` using the exact
-`FormalConjecturesForMathlib` `IsEdgeColouring` predicate, proves the universal lower bound
+Uses the canonical `IsEdgeColouring` and `offDiagRamsey3` definitions from `OffDiagTrilogy.DefsCore`,
+proves the universal lower bound
 `8 * a + 1 ≤ offDiagRamsey3 (cycleGraph (2 * b + 1)) (cycleGraph (2 * c + 1)) (cycleGraph (2 * a + 1))`
 for all `a ≥ 1`, `b ≥ 1`, `c ≥ 1` via the explicit 4-block coloring of `K_{8a}`
 (`K_{4a,4a}`, `2 K_{2a,2a}`, `4 K_{2a}`), and provides the edge-counting pigeonhole lemma.
@@ -19,20 +20,6 @@ Zero `sorry`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.s
 namespace OffDiagOdd
 
 open SimpleGraph Finset
-
-/-- Exact `FormalConjecturesForMathlib` definition of `SimpleGraph.IsEdgeColouring`:
-    `H = ⨆ i, c i` and pairwise disjointness `∀ i j, i ≠ j → Disjoint (c i) (c j)`. -/
-def IsEdgeColouring {V ι : Type*} (H : SimpleGraph V) (c : ι → SimpleGraph V) : Prop :=
-  H = ⨆ i, c i ∧ ∀ i j, i ≠ j → Disjoint (c i) (c j)
-
-/-- Canonical 3-color off-diagonal Ramsey number `R(G₀, G₁, G₂)`:
-    the least `N` such that every 3-edge-coloring of `K_N` contains a copy of `G₀` in color 0,
-    a copy of `G₁` in color 1, or a copy of `G₂` in color 2. -/
-noncomputable def offDiagRamsey3 {V₀ V₁ V₂ : Type*}
-    (G₀ : SimpleGraph V₀) (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) : ℕ :=
-  sInf {N : ℕ | ∀ c : Fin 3 → SimpleGraph (Fin N),
-    IsEdgeColouring (⊤ : SimpleGraph (Fin N)) c →
-    (G₀ ⊑ c 0) ∨ (G₁ ⊑ c 1) ∨ (G₂ ⊑ c 2)}
 
 /-- Helper: adjacency of `⟨n % L, _⟩` and `⟨(n+1) % L, _⟩` in `cycleGraph L` for `L ≥ 3`. -/
 lemma cycleGraph_adj_mod {L : ℕ} (hL : 3 ≤ L) (n : ℕ) :
