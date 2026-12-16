@@ -1,0 +1,159 @@
+=== LEAN TOOLCHAIN ===
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+=== MATHLIB / FORMAL-CONJECTURES COMMITS ===
+9097e2f90e66d2f6244209cb1c07f7120d17ec53
+0df444a360eaa60ab8c11dca51a86af692955474
+=== VERBATIM AXIOMS (AuditOffDiagTrilogy.lean) ===
+'RefereeAuditTrilogy.ramsey_c5_c7_c7_expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.ramsey_c5_c9_c9_expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.ramsey_c5_c11_c11_expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_upper_c5_c7_c7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_lower_c5_c7_c7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_upper_c5_c9_c9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_lower_c5_c9_c9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_upper_c5_c11_c11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.raw_lower_c5_c11_c11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.bridge_ge4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.bridge_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.c5_ceiling_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.c5_ceiling_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefereeAuditTrilogy.c7_ceiling_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+=== PP.ALL ELABORATED TYPES (CheckPPAll.lean) ===
+RefereeAuditTrilogy.ramsey_c5_c7_c7_expanded : @Eq.{1} Nat
+  (@InfSet.sInf.{0} Nat Nat.instInfSet
+    (@Set.ofPred.{0} Nat fun (N : Nat) =>
+      ∀ (c : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3))) → SimpleGraph.{0} (Fin N)),
+        And
+            (@Eq.{1} (SimpleGraph.{0} (Fin N))
+              (@Top.top.{0} (SimpleGraph.{0} (Fin N))
+                (@BooleanAlgebra.toTop.{0} (SimpleGraph.{0} (Fin N))
+                  (@CompleteBooleanAlgebra.toBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                      (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+              (@iSup.{0, 1} (SimpleGraph.{0} (Fin N))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (@SimpleGraph.supSet.{0} (Fin N))
+                fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) => c i))
+            (∀ (i j : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))),
+              @Ne.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) i j →
+                @Disjoint.{0} (SimpleGraph.{0} (Fin N)) (@SimpleGraph.instPartialOrder.{0} (Fin N))
+                  (@CompletePartialOrder.toOrderBot.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteLattice.toCompletePartialOrder.{0} (SimpleGraph.{0} (Fin N))
+                      (@CompleteBooleanAlgebra.toCompleteLattice.{0} (SimpleGraph.{0} (Fin N))
+                        (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                          (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+                  (c i) (c j)) →
+          Or
+            (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5)))) (Fin N)
+              (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5))))
+              (c
+                (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 0)
+                  (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)))))
+            (Or
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 7) (instOfNatNat (nat_lit 7))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 7) (instOfNatNat (nat_lit 7))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 1)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 1)))))
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 7) (instOfNatNat (nat_lit 7))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 7) (instOfNatNat (nat_lit 7))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 2)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 2))))))))
+  (@OfNat.ofNat.{0} Nat (nat_lit 25) (instOfNatNat (nat_lit 25)))
+RefereeAuditTrilogy.ramsey_c5_c9_c9_expanded : @Eq.{1} Nat
+  (@InfSet.sInf.{0} Nat Nat.instInfSet
+    (@Set.ofPred.{0} Nat fun (N : Nat) =>
+      ∀ (c : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3))) → SimpleGraph.{0} (Fin N)),
+        And
+            (@Eq.{1} (SimpleGraph.{0} (Fin N))
+              (@Top.top.{0} (SimpleGraph.{0} (Fin N))
+                (@BooleanAlgebra.toTop.{0} (SimpleGraph.{0} (Fin N))
+                  (@CompleteBooleanAlgebra.toBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                      (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+              (@iSup.{0, 1} (SimpleGraph.{0} (Fin N))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (@SimpleGraph.supSet.{0} (Fin N))
+                fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) => c i))
+            (∀ (i j : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))),
+              @Ne.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) i j →
+                @Disjoint.{0} (SimpleGraph.{0} (Fin N)) (@SimpleGraph.instPartialOrder.{0} (Fin N))
+                  (@CompletePartialOrder.toOrderBot.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteLattice.toCompletePartialOrder.{0} (SimpleGraph.{0} (Fin N))
+                      (@CompleteBooleanAlgebra.toCompleteLattice.{0} (SimpleGraph.{0} (Fin N))
+                        (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                          (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+                  (c i) (c j)) →
+          Or
+            (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5)))) (Fin N)
+              (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5))))
+              (c
+                (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 0)
+                  (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)))))
+            (Or
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 1)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 1)))))
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 2)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 2))))))))
+  (@OfNat.ofNat.{0} Nat (nat_lit 33) (instOfNatNat (nat_lit 33)))
+RefereeAuditTrilogy.ramsey_c5_c11_c11_expanded : @Eq.{1} Nat
+  (@InfSet.sInf.{0} Nat Nat.instInfSet
+    (@Set.ofPred.{0} Nat fun (N : Nat) =>
+      ∀ (c : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3))) → SimpleGraph.{0} (Fin N)),
+        And
+            (@Eq.{1} (SimpleGraph.{0} (Fin N))
+              (@Top.top.{0} (SimpleGraph.{0} (Fin N))
+                (@BooleanAlgebra.toTop.{0} (SimpleGraph.{0} (Fin N))
+                  (@CompleteBooleanAlgebra.toBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                      (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+              (@iSup.{0, 1} (SimpleGraph.{0} (Fin N))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (@SimpleGraph.supSet.{0} (Fin N))
+                fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) => c i))
+            (∀ (i j : Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))),
+              @Ne.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) i j →
+                @Disjoint.{0} (SimpleGraph.{0} (Fin N)) (@SimpleGraph.instPartialOrder.{0} (Fin N))
+                  (@CompletePartialOrder.toOrderBot.{0} (SimpleGraph.{0} (Fin N))
+                    (@CompleteLattice.toCompletePartialOrder.{0} (SimpleGraph.{0} (Fin N))
+                      (@CompleteBooleanAlgebra.toCompleteLattice.{0} (SimpleGraph.{0} (Fin N))
+                        (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra.{0} (SimpleGraph.{0} (Fin N))
+                          (@SimpleGraph.completeAtomicBooleanAlgebra.{0} (Fin N))))))
+                  (c i) (c j)) →
+          Or
+            (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5)))) (Fin N)
+              (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5))))
+              (c
+                (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 0)
+                  (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)))))
+            (Or
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 11) (instOfNatNat (nat_lit 11))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 11) (instOfNatNat (nat_lit 11))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 1)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 1)))))
+              (@SimpleGraph.IsContained.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 11) (instOfNatNat (nat_lit 11))))
+                (Fin N) (SimpleGraph.cycleGraph (@OfNat.ofNat.{0} Nat (nat_lit 11) (instOfNatNat (nat_lit 11))))
+                (c
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))) (nat_lit 2)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 3) (instOfNatNat (nat_lit 3)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                      (nat_lit 2))))))))
+  (@OfNat.ofNat.{0} Nat (nat_lit 41) (instOfNatNat (nat_lit 41)))

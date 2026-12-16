@@ -1,0 +1,1069 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\newsavebox{\MeasureBox}
+\newcommand{\fit}[1]{\sbox{\MeasureBox}{#1}%
+  \ifdim\wd\MeasureBox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\MeasureBox}}%
+  \else\usebox{\MeasureBox}\fi}
+\newcommand{\displayfit}[1]{\fit{$\displaystyle #1$}}
+\newcommand{\point}[1]{\par\smallskip\noindent\hangindent=1.5em\hangafter=1\makebox[1.5em][l]{#1}\ignorespaces}
+\title[Three off-diagonal Ramsey numbers for odd cycles]{Exact Three-Color Ramsey Numbers $R(C_5, C_7, C_7) = 25$, $R(C_5, C_9, C_9) = 33$, and $R(C_5, C_{11}, C_{11}) = 41$ via an Asymmetric Independence Bridge and Second-Moment Edge Ceilings}
+\author{Alexander J. D. Russell}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{16 December 2026}
+\subjclass[2020]{05C55, 05C38, 05C35}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\hypersetup{pdftitle={Exact Three-Color Ramsey Numbers R(C5, C7, C7) = 25, R(C5, C9, C9) = 33, and R(C5, C11, C11) = 41 via an Asymmetric Independence Bridge and Second-Moment Edge Ceilings},pdfauthor={Alexander J. D. Russell},bookmarksnumbered=true}
+\begin{document}
+\begin{abstract}
+We determine three exact off-diagonal three-color Ramsey numbers for odd cycles:
+\[
+\displayfit{R(C_5, C_7, C_7) = 25, \qquad R(C_5, C_9, C_9) = 33, \qquad \text{and} \qquad R(C_5, C_{11}, C_{11}) = 41.}
+\]
+These are exact finite values in the two-long-cycles-plus-fixed-$C_5$ regime $R(C_5, C_{2k+1}, C_{2k+1})$, which lies strictly between the one-long-cycle asymptotic regime of Erdős, Faudree, Rousseau, and Schelp (1976) and the three-large-odd-cycles regime of Kohayakawa, Simonovits, and Skokan (2005, 2008). In particular, $R(C_5, C_7, C_7) = 25$ resolves one of the four blank entries in Table XII of Radziszowski's Dynamic Survey (Revision 18, 2026).
+
+Our proofs use three structural ingredients. The companion bounds needed for the two larger orders include finite checks.
+
+\point{1.}\textbf{Asymmetric Strong Bridge (Theorem 1).} For every integer $k \ge 3$ and every $3$-edge-coloring $(G_0, G_1, G_2)$ of $K_{8k+1}$ avoiding $C_5$ in $G_0$ and $C_{2k+1}$ in $G_1$ and $G_2$, every color class satisfies $\alpha(G_i) \le 3k$. Our proof at $k = 3$ relies solely on a two-color odd-cycle stability result at order $10$ (Theorem P1); for $k \ge 4$, it relies on companion structural results (Theorems P1–P3).
+\point{2.}\textbf{Second-Moment $C_5$-Free Edge Ceilings (Theorem 2, proved self-contained).} For every integer $k \ge 4$ and every $C_5$-free graph $G$ on $8k+1$ vertices with $\alpha(G) \le 3k$,
+\[
+\displayfit{e(G) \le \left\lfloor \frac{(8k+1)\bigl(9k(k-1) + 2\max(5-k, 0)\bigr)}{6k-3} \right\rfloor,}
+\]
+yielding $e(G) \le 172$ at $(n, \alpha) = (33, 12)$ and $e(G) \le 273$ at $(n, \alpha) = (41, 15)$. Using the same local second-moment inequality augmented by a secondary neighborhood cut, we also prove $e(G) \le 91$ for every $C_5$-free graph on $25$ vertices with $\alpha(G) \le 9$.
+\point{3.}\textbf{Second-Moment $C_7$-Free Edge Ceiling at Order $25$ (Theorem 3, proved self-contained).} Every $C_7$-free graph $G$ on $25$ vertices with $\alpha(G) \le 9$ satisfies $e(G) \le 104$.
+
+Combining Theorems 1–3 with the classical Bondy–Erdős four-block lower bound on $K_{8k}$ establishes $R(C_5, C_7, C_7) = 25$ directly ($91 + 104 + 104 = 299 < 300$, depending only on Theorem P1 at $k = 3$), and combining Theorems 1 and 2 with companion extremal edge ceilings for $C_9$-free graphs on $33$ vertices ($\alpha \le 12 \Rightarrow e \le 175$) and $C_{11}$-free graphs on $41$ vertices ($\alpha \le 15 \Rightarrow e \le 273$) yields $R(C_5, C_9, C_9) = 33$ ($172 + 175 + 175 = 522 < 528$) and $R(C_5, C_{11}, C_{11}) = 41$ ($273 + 273 + 273 = 819 < 820$). All results have also been formally verified in Lean 4 using only standard axioms.
+
+\end{abstract}
+\maketitle
+\section{Introduction}
+
+
+For graphs $H_0, H_1, H_2$, the three-color Ramsey number $R(H_0, H_1, H_2)$ is the least positive integer $N$ such that every $3$-edge-coloring of the complete graph $K_N$ contains a copy of $H_i$ in color $i$ for some $i \in \{0, 1, 2\}$. For two colors, the exact Ramsey numbers of all pairs of cycles were determined completely by Bondy and Erdős \cite{BE73}, Rosta \cite{Ros73}, and Faudree and Schelp \cite{FS74}; structural stability results and critical colorings near the extremal threshold were subsequently studied by Károlyi and Rosta \cite{KR01}, Nikiforov and Schelp \cite{NS08}, Zhang, Broersma, and Chen \cite{ZBC16}, Hansson \cite{Han18}, and Wang and Chen \cite{WC21}.
+
+For three colors, determining $R(C_{n_0}, C_{n_1}, C_{n_2})$ for odd cycles splits into asymptotic theorems and small exact evaluations:
+
+\point{$\bullet$}\textbf{One long cycle.} In the first regime, Erdős, Faudree, Rousseau, and Schelp~\cite{EFRS76} proved $R(C_m, C_{2p+1}, C_{2q+1}) = 4m - 3$ for fixed $p \ge 2$, $q \ge 1$ and sufficiently large $m$ (together with mixed-parity formulas when one cycle is long).
+\point{$\bullet$}\textbf{Three large cycles.} Following the Bondy–Erdős conjecture $R(C_n, C_n, C_n) \le 4n - 3$ for $n \ge 4$ (so $R(C_n, C_n, C_n) = 4n - 3$ for odd $n \ge 5$) and Łuczak's asymptotic theorem $R(C_n, C_n, C_n) \le (4 + o(1))n$ \cite{Luc99}, Kohayakawa, Simonovits, and Skokan proved $R(C_n, C_n, C_n) = 4n - 3$ for all sufficiently large odd $n$—announced with a proof outline in \cite{KSS05}—and established the off-diagonal odd-cycle formula $R(C_{n_1}, C_{n_2}, C_{n_3}) = 4\max\{n_1, n_2, n_3\} - 3$ for all sufficiently large odd $n_1, n_2, n_3 > n_0$ in their full technical report \cite{KSS08}. The diagonal bound for sufficiently large odd $n$ was later reproved without the regularity lemma by Jenssen and Skokan \cite{JS21}, while triples of long mixed-parity cycles were treated asymptotically by Figaj and Łuczak \cite{FL18} and exactly for large lengths by Ferguson \cite{Fer15}.
+\point{$\bullet$}\textbf{Exact finite values.} For small odd cycles, Yang and Rowlinson \cite{YR92} proved $R(C_5, C_5, C_5) = 17$, and Faudree, Schelten, and Schiermeyer \cite{FSS03} proved $R(C_7, C_7, C_7) = 25$. For off-diagonal triples, Sun, Yang, Wang, Li, and Xu \cite{SYWLX06} proved $R(C_3, C_3, C_m) = 5m - 4$ for all $m \ge 5$ as well as $R(C_5, C_5, C_7) = 25$; further small triples were resolved by Tse \cite{Tse07}, Lidický and Pfender \cite{LP21}, and Wesley \cite{Wes25} (in particular, $R(C_3, C_6, C_6) = R(C_5, C_6, C_6) = 15$ via \cite{LP21,Wes25}). As recorded in Radziszowski's Dynamic Survey \cite[\S6.3.1.g and Table XII, p.~61]{Rad26}, almost all previously known off-diagonal entries in Table XII required computer searches; moreover, while Table XII records $R(C_5, C_5, C_7) = 25$ \cite{SYWLX06} and $R(C_7, C_7, C_7) = 25$ \cite{FSS03}, it explicitly leaves the four entries $(3, 7, 7)$, $(4, 7, 7)$, $(5, 7, 7)$, and $(6, 7, 7)$ blank, and the larger off-diagonal values $R(C_5, C_9, C_9)$ and $R(C_5, C_{11}, C_{11})$ are likewise absent from that table.
+
+In particular, the family $R(C_5, C_{2k+1}, C_{2k+1})$ features \textbf{two long odd cycles and one fixed $C_5$}, falling strictly outside both the one-long-cycle theorem of \cite{EFRS76} and the all-three-lengths-large hypothesis of \cite{KSS05,KSS08}.
+
+\subsection*{Main Results}
+
+Our first main theorem gives a uniform independence bound across all three color classes of any $(C_5, C_{2k+1}, C_{2k+1})$-free coloring of $K_{8k+1}$.
+
+\textbf{Theorem 1 (Asymmetric Strong Bridge).} \emph{Let $k \ge 3$ be an integer, and let $(G_0, G_1, G_2)$ be a $3$-edge-coloring of $K_{8k+1}$ such that $G_0$ is $C_5$-free and $G_1, G_2$ are $C_{2k+1}$-free. Then}
+\[
+\displayfit{\alpha(G_i) \le 3k \qquad \text{for every } i \in \{0, 1, 2\}.}
+\]
+
+Our second and third main theorems are completely self-contained local second-moment edge ceilings under the independence cap supplied by Theorem 1.
+
+\textbf{Theorem 2 (Second-Moment $C_5$-Free Edge Ceilings).} \emph{Let $G$ be a $C_5$-free simple graph on $n$ vertices with independence number $\alpha(G) \le \kappa$.}
+\emph{(a) For every integer $k \ge 4$, if $n = 8k+1$ and $\kappa = 3k$, then}
+\[
+\displayfit{e(G) \le \left\lfloor \frac{(8k+1)\bigl(9k(k-1) + 2\max(5-k, 0)\bigr)}{6k-3} \right\rfloor.}
+\]
+\emph{In particular, $e(G) \le 172$ when $(n, \kappa) = (33, 12)$, and $e(G) \le 273$ when $(n, \kappa) = (41, 15)$.}
+\emph{(b) If $(n, \kappa) = (25, 9)$, then $e(G) \le 91$.}
+
+\textbf{Theorem 3 (Second-Moment $C_7$-Free Edge Ceiling at Order $25$).} \emph{Every $C_7$-free simple graph $G$ on $25$ vertices with $\alpha(G) \le 9$ satisfies}
+\[
+\displayfit{e(G) \le 104.}
+\]
+
+Combining Theorems 1–3 with the classical Bondy–Erdős four-block lower bound (Proposition 2.1) and, for $k \in \{4, 5\}$, the companion extremal edge ceilings of Theorem P4 yields our three exact off-diagonal Ramsey values.
+
+\textbf{Theorem 4 (Off-Diagonal Odd-Cycle Ramsey Trilogy).}
+\[
+\displayfit{R(C_5, C_7, C_7) = 25, \qquad R(C_5, C_9, C_9) = 33, \qquad \text{and} \qquad R(C_5, C_{11}, C_{11}) = 41.}
+\]
+
+\subsection*{Exact Accounting of Dependencies and Proof Overview}
+
+Section 2 states the four companion theorems P1–P4. The table lists the inputs for each result.
+
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\fit{\begin{tabular}{@{}p{.415\linewidth}p{.3\linewidth}p{.2\linewidth}@{}}\toprule
+Result in this paper & External inputs used & Proof location \\ \midrule
+Proposition 2.1 (Lower bound $8a + 1$) & None (self-contained) & Section 2 \\
+Theorem 2 ($C_5$-free edge ceilings, $k \ge 4$ and $n = 25$) & None (self-contained) & Section 5 \\
+Theorem 3 ($C_7$-free edge ceiling at $n = 25$, $\alpha \le 9$) & None (self-contained) & Section 6 \\
+Theorem 1 at $k = 3$ ($N = 25$ bridge) & Theorem P1 ($k = 3$) only & Sections 3 \& 4.2 \\
+Theorem 4, $R(C_5, C_7, C_7) = 25$ & Theorem P1 ($k = 3$) only & Sections 2–4.2, 5.4, 6, 7 \\
+Theorem 1 for $k \ge 4$ & Theorems P1–P3 & Sections 3 \& 4.1 \\
+Theorem 4, $R(C_5, C_9, C_9) = 33$,\newline $R(C_5, C_{11}, C_{11}) = 41$ & Theorems P1–P4 & Sections 2–4.1, 5.3, 7 \\
+\bottomrule\end{tabular}}
+\end{center}
+
+Section 3 develops the common asymmetric bridge infrastructure for all $k \ge 3$: starting from a maximum independent set $I$ across all three colors (of assumed size $m \ge 3k+1$), we apply two-color stability (via a short coprime chord-cycle reduction from Theorem P1 when $C_5$ is present) to partition $I = P \sqcup Q$ with $B$ bipartite across $(P, Q)$ and $G$ forming cliques on $P$ and $Q$ plus a cross-star; we then prove the blue heavy-extension lemma, designated-row dichotomy, anchor normalization, deficit matching and elimination, second stability on $Q \cup Y$, and the tight red-clique conflict (proved uniformly for all $k \ge 3$ by sequential path-forest insertion). Section 4 completes Theorem 1 separately for $k \ge 4$ (via forest trimming, alternating-path pools with a secondary pair-thinning for $C_5$, and the dual/single-anchor split) and for $k = 3$ (via direct four- and six-edge path builders, a two-band join for balanced splits, and an explicit analysis of the $6 + 4$ split).
+
+In Section 5 we prove Theorem 2 by establishing the $P_4$-free structure of layers in $C_5$-free graphs, deriving a $10$-inequality local counting system around each vertex $v$, and summing $L\, d(v) + \sum_{u \in N(v)} d(u) \le d(v)^2 + M$ over all vertices so that the two second moments $\sum_v d(v)^2$ cancel identically; at $n = 25$, any vertex violating $(L, M) = (14, 103)$ forces pairwise neighborhood overlap among rich rows, enabling a second cut that bounds $2e(G) \le 182$.
+
+Section 6 proves Theorem 3 via a parallel local second-moment inequality on $25$ vertices: if any vertex $v$ has an independent neighborhood of size $9$ (a \emph{star}), a marked-subgraph crossing and sparsity argument directly proves $e(G) \le 99$; otherwise, a core-peeling theorem for fans around $v$, weighted layer packing, and an explicit analytic case check prove $13\, d(v) + \sum_{u \in N(v)} d(u) \le d(v)^2 + 109$ at every vertex $v$, whose global sum yields $26\, e(G) \le 25 \cdot 109 = 2725$ and hence $e(G) \le 104$. Section 7 assembles Theorem 4.
+
+
+\section{Notation, Lower Bound, and Imported Companion Results}
+
+All graphs are finite and simple. For a graph $G = (V, E)$, a vertex $v \in V$, and subsets $S, T \subseteq V$, we write:
+\point{$\bullet$}$N_G(v)$ for the neighborhood of $v$, $N_G(v, S) := N_G(v) \cap S$, and $d_G(v, S) := |N_G(v, S)|$ (omitting the subscript $G$ when the graph is clear from context, and writing $d(v) := |N(v)|$);
+\point{$\bullet$}$e^\to_G(S, T) := \sum_{x \in S} d_G(x, T)$ for the number of ordered adjacent pairs in $S \times T$ (so $e^\to_G(S, T) = e^\to_G(T, S)$, $e^\to_G(S, S) = 2e(G[S])$, and $e^\to_G(S, T) = e_G(S, T)$ when $S \cap T = \emptyset$);
+\point{$\bullet$}$\alpha(G)$ for the independence number of $G$, and $\alpha(G[S])$ for the independence number of the induced subgraph on $S$;
+\point{$\bullet$}$\mathrm{miss}_R(A, x) := \{a \in A : xa \notin E(R)\}$ and $\mathrm{slot}_R(A, x, y) := A \setminus (\mathrm{miss}_R(A, x) \cup \mathrm{miss}_R(A, y))$ for the common $R$-neighbors of $x$ and $y$ in $A$; note immediately that
+\[
+\displayfit{|\mathrm{slot}_R(A, x, y)| \ge |A| - |\mathrm{miss}_R(A, x)| - |\mathrm{miss}_R(A, y)|;}
+\]
+\point{$\bullet$}for disjoint $A, J \subseteq V$ in a $3$-edge-coloring $(R, B, G)$, the \textbf{blue-heavy set}
+\[
+\displayfit{\mathrm{heavy}_B(A, J) := \{x \in J : d_B(x, A) \ge 2\},}
+\]
+and the set of \textbf{designated} (or \textbf{good}) \textbf{rows} on $A$,
+\[
+\displayfit{\mathrm{Good}_{B,G}(A, J) := \bigl\{x \in J : d_B(x, A) = 0 \;\text{ or }\; \bigl(d_B(x, A) \le 1 \text{ and } d_G(x, A) = 0\bigr)\bigr\}.}
+\]
+
+A path of length $L$ has $L$ edges and $L + 1$ vertices; we specify edge-length explicitly throughout. A \emph{complete $3$-edge-coloring} $(R, B, G)$ of $K_V$ is a partition of $E(K_V)$ into three pairwise edge-disjoint spanning subgraphs $R, B, G$.
+
+\subsection*{Classical Lower Bound}
+
+We recall the classical four-block doubling construction of Bondy and Erdős (cf. \cite{EFRS76}).
+
+\textbf{Proposition 2.1.} \emph{For all integers $a, b, c \ge 1$,}
+\[
+\displayfit{R(C_{2b+1}, C_{2c+1}, C_{2a+1}) \ge 8a + 1.}
+\]
+
+\emph{Proof.} Partition $V(K_{8a})$ into four blocks $V_0, V_1, V_2, V_3$ of size $2a$ each. Assign color $0$ to all edges between $V_0 \cup V_1$ and $V_2 \cup V_3$ (forming $K_{4a, 4a}$), color $1$ to all edges between $V_0$ and $V_1$ and between $V_2$ and $V_3$ (forming $2K_{2a, 2a}$), and color $2$ to all edges within each $V_i$ (forming $4K_{2a}$). Colors $0$ and $1$ are bipartite and therefore contain no odd cycle $C_{2b+1}$ or $C_{2c+1}$; every connected component of color $2$ has $2a$ vertices and therefore contains no $C_{2a+1}$. $\square$
+
+\subsection*{Imported Companion Results}
+
+We use four results from the companion analysis~\cite{Russell} and its formal proofs. The table in Section 1 indicates where each result enters. The source archive contains the full import closure of these results, including the stability, bridge and edge-count arguments.
+
+\textbf{Theorem P1 (Two-Color Odd-Cycle Stability at $3k+1$).} \emph{Let $k \ge 3$ and let $(B, G)$ be a $2$-edge-coloring of $K_W$ with $|W| \ge 3k+1$ containing no monochromatic $C_{2k+1}$. Then there exists a partition $W = P \sqcup Q$ with $|Q| \le |P| \le 2k$ such that one color (say $B$) is bipartite across $(P, Q)$—meaning $P$ and $Q$ are $B$-independent and $G$-cliques—and all $G$-edges between $P$ and $Q$ are incident with a single vertex $s \in P \cup Q$ (forming a possibly empty cross-star).}
+
+\textbf{Theorem P2 (Maximal Labelled Forest Trimming, $k \ge 4$).} \emph{Let $k \ge 4$, $0 \le a \le k-1$, and let $G$ be a $C_{2k+1}$-free graph. Let $P$ be a $G$-clique with $|P| + a = 2k$, let $W$ be disjoint from $P$, and let $A \subseteq P$ satisfy $|P| \le |A| + 1$. Then there exist $L \subseteq W$, $I \subseteq P$, an integer $t_0 \ge 0$, and a family $\mathcal{T}$ of pairwise disjoint $2$-element subsets of $A \setminus I$ such that:}
+\point{1.}$|L| \le a$, $|I| + t_0 = |L|$, and if $|L| > 0$ then $t_0 > 0$;
+\point{2.}$|\mathcal{T}| \le t_0$;
+\point{3.}\emph{for every $x \in W \setminus L$, either $d_G(x, A \setminus I) \le 1$ or $N_G(x, A \setminus I) \in \mathcal{T}$.}
+
+\emph{(Mechanism: taking a maximum spanning linear forest on $P$ whose edges are subdivided by distinct exterior vertices $L \subseteq W$, one deletes $L$ and the internal vertices $I \subseteq P$ of the nontrivial components; each of the $t_0$ nontrivial components contributes its endpoint pair, and filtering those pairs to $A \setminus I$ yields $\mathcal{T}$.)}
+
+\textbf{Theorem P3 (Hall Alternating-Path Builder, $k \ge 4$).} \emph{Let $k \ge 4$ and $2 \le j \le k$. Let $(R, B, G)$ be a $3$-edge-coloring of $K_V$, let $A, U \subseteq V$ be disjoint, let $u, v \in U$ be distinct, and let $H \subseteq U \setminus \{u, v\}$ satisfy $|H| \ge 2(k-1)$. Let $\mathcal{T}$ be a family of pairwise disjoint $2$-element subsets of $A$ (with $|\mathcal{T}| \le 1$ if $k = 4$) such that every $x \in U$ satisfies $d_B(x, A) \le 1$ and either $d_G(x, A) \le 1$ or $N_G(x, A) \in \mathcal{T}$. Suppose further that either}
+\point{$\bullet$}\emph{(ordinary width)} $|A| \ge k + 3$ and $|A| \ge k + 2 + |\mathcal{T}|$, or
+\point{$\bullet$}\emph{(balanced width)} $|A| \ge k + 2$, $|A| \ge k + 1 + |\mathcal{T}|$, and every $x \in H$ satisfies $d_B(x, A) = 0$ or $d_G(x, A) = 0$.
+
+\emph{Then there exists a simple $R$-path of length $2j$ (on $2j+1$ vertices) between $u$ and $v$ contained in $A \cup U$.}
+
+\textbf{Theorem P4 (Extremal Edge Ceilings for $C_9$ and $C_{11}$).}
+\emph{(a) Every $C_9$-free graph $H$ on $33$ vertices with $\alpha(H) \le 12$ satisfies $e(H) \le 175$.}
+\emph{(b) Every $C_{11}$-free graph $H$ on $41$ vertices with $\alpha(H) \le 15$ satisfies $e(H) \le 273$.}
+
+
+\section{\texorpdfstring{Common Foundations for the Asymmetric Strong Bridge ($k \ge 3$)}{Common Foundations for the Asymmetric Strong Bridge (k ≥ 3)}}
+
+Fix $k \ge 3$ and suppose for contradiction that $(G_0, G_1, G_2)$ is a $3$-edge-coloring of $K_{8k+1}$ avoiding $C_5$ in $G_0$ and $C_{2k+1}$ in $G_1, G_2$, with
+\[
+\displayfit{m := \max_{i \in \{0, 1, 2\}} \alpha(G_i) \ge 3k + 1.}
+\]
+Choose a color index $\iota \in \{0, 1, 2\}$ and an independent set $I$ in $G_\iota$ with $|I| = m$. Relabel the three color classes as $(R, B, G)$ by setting $R := G_\iota$ and assigning the two remaining colors to $(B, G)$ so that $G$ avoids $C_{2k+1}$. Then there exist $t, \ell \in \{2, k\}$ (specifically $(t, \ell) = (2, k)$ if $\iota = 0$, and $(t, \ell) = (k, 2)$ if $\iota \in \{1, 2\}$) forming a \textbf{palette} $(R, B, G; k, m, t, \ell)$ satisfying:
+\point{$\bullet$}$R$ is $C_{2t+1}$-free, $B$ is $C_{2\ell+1}$-free, $G$ is $C_{2k+1}$-free;
+\point{$\bullet$}$\alpha(R), \alpha(B), \alpha(G) \le m$;
+\point{$\bullet$}$I$ is $R$-independent of size $|I| = m \ge 3k+1$.
+
+Whenever $\ell = k$, colors $B$ and $G$ are symmetric and may be swapped freely.
+
+\subsection{\texorpdfstring{Asymmetric Two-Color Stability on $I$}{Asymmetric Two-Color Stability on I}}
+
+\textbf{Lemma 3.1 (Asymmetric Stability on $I$).} \emph{Let $k \ge 3$, $\ell \in \{2, k\}$, and let $(B, G)$ be a $2$-edge-coloring of $K_I$ with $|I| \ge 3k+1$ such that $B$ is $C_{2\ell+1}$-free and $G$ is $C_{2k+1}$-free. Then there is a partition $I = P \sqcup Q$ with $|Q| \le |P| \le 2k$ such that either $B$ is bipartite across $(P, Q)$ with a $G$-cross-star, or $\ell = k$ and $G$ is bipartite across $(P, Q)$ with a $B$-cross-star.}
+
+\emph{Proof.} When $\ell = k$, this is directly Theorem P1. Suppose $\ell = 2$, so $B$ is $C_5$-free and $G$ is $C_{2k+1}$-free. We first show that $B$ is also $C_{2k+1}$-free: suppose $v_0, v_1, \dots, v_{2k}$ is a $C_{2k+1}$ in $B$ (indices modulo $2k+1$). Since $2k+1 \ge 7$, for each $i$ the five vertices $v_i, v_{i+1}, v_{i+2}, v_{i+3}, v_{i+4}$ are distinct, so the chord $v_i v_{i+4}$ cannot lie in $B$ (else it closes a $B$-copy of $C_5$) and hence must lie in $G$. Because $\gcd(2k+1, 4) = 1$, the map $j \mapsto 4j \pmod{2k+1}$ permutes $\mathbb{Z}_{2k+1}$, so $v_0, v_4, v_8, \dots, v_{4(2k)}$ is a $C_{2k+1}$ in $G$, a contradiction.
+
+Applying Theorem P1 to $(B, G)$ on $I$ therefore yields a partition $I = P \sqcup Q$ with $|Q| \le |P| \le 2k$ in which either $B$ or $G$ is bipartite across $(P, Q)$ with a cross-star in the opposite color. If $G$ were bipartite across $(P, Q)$, then $P$ and $Q$ would be $B$-cliques; since $B$ is $C_5$-free, every $B$-clique has size at most $4$, forcing $|I| = |P| + |Q| \le 8 < 10 \le 3k+1$, a contradiction. Hence $B$ is uniquely forced to be bipartite across $(P, Q)$. $\square$
+
+\emph{Remark.} For $B$ avoiding $C_5$ and $G$ avoiding $C_{2k+1}$, bipartiteness of $B$ is already known from the sharper threshold $2k+3$ by Hansson \cite[Lemma~3.10]{Han18} (whose general conjecture was later settled by Wang and Chen \cite{WC21}). Lemma 3.1 is included purely as a self-contained deduction from Theorem P1 that simultaneously delivers the $G$-cross-star structure required below.
+
+Applying Lemma 3.1 to our $R$-independent set $I$ (and swapping $B, G$ if $\ell = k$ and $G$ is bipartite) produces a \textbf{board} $(P, Q, J)$ with $J := V \setminus (P \cup Q)$, $|P| + |Q| = m$, $m + |J| = 8k+1$, $P \cup Q$ $R$-independent, $P$ and $Q$ $B$-independent and $G$-cliques, and all $G$-edges between $P$ and $Q$ incident with some star center $s \in P \cup Q$. Since $G$ is $C_{2k+1}$-free, any $G$-clique has size at most $2k$, so $|P| \le 2k$ and $|Q| = m - |P| \ge (3k+1) - 2k = k+1$ (and symmetrically $|P| \ge k+1$).
+
+\subsection{Blue Heavy Extension, Designated Rows, and Anchor Normalization}
+
+Given disjoint $A, Q \subseteq V$ and $s \in V$, we say $(A, Q, s)$ is \textbf{live in $B$} if:
+\point{1.}$B$ is complete between $A \setminus \{s\}$ and $Q \setminus \{s\}$;
+\point{2.}if $s \in A$, then $s$ has at least one $B$-neighbor in $Q$;
+\point{3.}if $s \in Q$, then $s$ has at least one $B$-neighbor in $A$.
+
+\textbf{Lemma 3.2 (Blue Heavy Extension and Separation).} \emph{Let $2 \le \ell \le k$ and suppose $B$ is $C_{2\ell+1}$-free. Let $A, Q, J \subseteq V$ be pairwise disjoint with $|A|, |Q| \ge \ell + 1$, $Q$ $B$-independent, and $(A, Q, s)$ live in $B$. Then:}
+\point{1.}\emph{No vertex $x \in \mathrm{heavy}_B(A, J)$ is $B$-adjacent to any $q \in Q \setminus \{s\}$.}
+\point{2.}\emph{$\mathrm{heavy}_B(A, J) \cap \mathrm{heavy}_B(Q, J) = \emptyset$.}
+\point{3.}\emph{For every $a \in A$ and $b \in A \setminus \{s\}$ with $a \ne b$, there is a $B$-path of length $2\ell - 2$ (on $2\ell - 1$ vertices) between $a$ and $b$ in $A \cup (Q \setminus \{s\})$.}
+\point{4.}\emph{$Q \cup \mathrm{heavy}_B(A, J)$ is $B$-independent.}
+
+\emph{Proof.} Note $|A \setminus \{s\}|, |Q \setminus \{s\}| \ge \ell$, and $B$ is complete between $A \setminus \{s\}$ and $Q \setminus \{s\}$.
+\point{1.}Suppose $x \in \mathrm{heavy}_B(A, J)$ and $q \in Q \setminus \{s\}$ with $xq \in E(B)$. Since $d_B(x, A) \ge 2$, choose $a \in N_B(x, A) \setminus \{s\}$. Take an alternating $B$-path of $2\ell$ vertices from $a$ to $q$ in $(A \setminus \{s\}) \cup (Q \setminus \{s\})$; prepending $x$ closes a $C_{2\ell+1}$ in $B$, contradiction.
+\point{2.}Any $x \in \mathrm{heavy}_B(Q, J)$ has a $B$-neighbor in $Q \setminus \{s\}$, contradicting (1) if $x \in \mathrm{heavy}_B(A, J)$.
+\point{3.}If $a \ne s$, both $a, b \in A \setminus \{s\}$ and $|Q \setminus \{s\}| \ge \ell \ge \ell - 1$, so an alternating $B$-path of $2\ell - 1$ vertices runs from $a$ to $b$ in $(A \setminus \{s\}) \cup (Q \setminus \{s\})$. If $a = s$, then $s \in A$ so $Q \setminus \{s\} = Q$ and by liveness there exists $q \in Q$ with $sq \in E(B)$; take an alternating $B$-path of $2(\ell - 1) \ge 2$ vertices from $q$ to $b$ in $Q \cup (A \setminus \{s\})$ and prepend $s - q$ to obtain $2\ell - 1$ vertices.
+\point{4.}First observe that if $x \in \mathrm{heavy}_B(A, J)$, $y \notin A \cup (Q \setminus \{s\})$, and $y$ has a $B$-neighbor $b \in A \setminus \{s\}$, then $xy \notin E(B)$: otherwise choose $a \in N_B(x, A) \setminus \{b\}$ (possible since $d_B(x, A) \ge 2$), take the $(2\ell - 1)$-vertex $B$-path from $a$ to $b$ in $A \cup (Q \setminus \{s\})$ given by (3), and close via $b - y - x - a$ to form a $C_{2\ell+1}$ in $B$. Applying this to any $x, y \in \mathrm{heavy}_B(A, J)$ (taking $b \in N_B(y, A) \setminus \{s\}$) shows $\mathrm{heavy}_B(A, J)$ is $B$-independent; applying it to $y = s \in Q$ (taking $b \in N_B(s, A)$ by liveness) rules out $B$-edges between $s$ and $\mathrm{heavy}_B(A, J)$; and (1) rules out $B$-edges between $Q \setminus \{s\}$ and $\mathrm{heavy}_B(A, J)$. Since $Q$ is $B$-independent, $Q \cup \mathrm{heavy}_B(A, J)$ is $B$-independent. $\square$
+
+\textbf{Lemma 3.3 (Designated-Row Dichotomy and Green Cross Obstruction).} \emph{Let $(P, Q, J)$ be a board with $k \ge 3$, $\ell \in \{2, k\}$, and $|P|, |Q| \ge k + 1$.}
+\emph{(a) If $(P, Q, s)$ is live in $B$, then every $x \in J$ belongs to $\mathrm{Good}_{B,G}(P, J) \cup \mathrm{Good}_{B,G}(Q, J)$.}
+\emph{(b) If $A \subseteq P$ satisfies $|A| \ge k$ and $B$ is complete between $A$ and $Q$, then every $x \in J$ satisfies $d_B(x, A) = 0$ or $d_B(x, Q) = 0$ (and hence belongs to $\mathrm{Good}_{B,G}(A, J) \cup \mathrm{Good}_{B,G}(Q, J)$).}
+
+\emph{Proof.} Part (b) is immediate: if $x \in J$ had $a \in N_B(x, A)$ and $q \in N_B(x, Q)$, then since $|A|, |Q| \ge k \ge \ell$, an alternating $B$-path of $2\ell$ vertices from $a$ to $q$ in $A \cup Q$ would close via $x$ to a $C_{2\ell+1}$ in $B$.
+
+For (a), fix $x \in J$. If $d_B(x, P) = 0$ or $d_B(x, Q) = 0$, we are done. Otherwise $x$ has a $B$-neighbor in both $P$ and $Q$. By symmetry between $P$ and $Q$, assume $s \notin Q$.
+\point{$\bullet$}\emph{Claim 1: $N_B(x, P) = \{s\}$.} If $x$ had a $B$-neighbor $p \in P \setminus \{s\}$, then since $|P \setminus \{s\}| \ge k \ge \ell$, $|Q| \ge k+1 > \ell$, and $B$ is complete between $P \setminus \{s\}$ and $Q$, an alternating $B$-path of $2\ell$ vertices from $p$ to any $q \in N_B(x, Q)$ would close via $x$ to a $C_{2\ell+1}$ in $B$. Since $N_B(x, P) \ne \emptyset$, we must have $s \in P$ and $N_B(x, P) = \{s\}$.
+\point{$\bullet$}\emph{Claim 2: $N_B(x, Q) = N_B(s, Q) = \{b\}$ for some $b \in Q$.} Suppose $q \in N_B(x, Q)$ and $q' \in N_B(s, Q)$ were distinct. Since $|Q| \ge \ell$ and $|P \setminus \{s\}| \ge \ell - 1$ ($\ell \ge 2$), take an alternating $B$-path of $2\ell - 1$ vertices from $q$ to $q'$ in $Q \cup (P \setminus \{s\})$ and close via $q' - s - x - q$ to form $C_{2\ell+1}$ in $B$, contradiction. Since both $N_B(x, Q)$ and $N_B(s, Q)$ are nonempty (the latter by liveness), they equal the same singleton $\{b\}$.
+\point{$\bullet$}\emph{Claim 3 (Green Cross Obstruction): $d_G(x, P) = 0$ or $d_G(x, Q) = 0$.} Suppose $u \in N_G(x, P)$ and $v \in N_G(x, Q)$. Because $xs \in E(B)$, $u \ne s$. Since $|Q| \ge k+1 \ge 4$, pick $q \in Q \setminus \{b, v\}$. Since $q \ne b$, $sq \notin E(B)$; because $P \cup Q$ is $R$-independent, $sq \in E(G)$. Now take a $k$-vertex $G$-path from $u$ to $s$ in the $G$-clique $P$, cross via $sq$, take a $k$-vertex $G$-path from $q$ to $v$ in the $G$-clique $Q$, and close via $v - x - u$ to form a $C_{2k+1}$ in $G$, contradiction.
+
+Combining Claims 1–3 gives either ($d_B(x, P) \le 1$ and $d_G(x, P) = 0$) or ($d_B(x, Q) \le 1$ and $d_G(x, Q) = 0$). $\square$
+
+\textbf{Lemma 3.4 (Anchor Normalization and Width Identity).} \emph{Let $k \ge 3$ and suppose $(P_0, Q_0, J)$ is a board from Lemma 3.1 (with $|P_0| + |Q_0| = m \ge 3k+1$, $m + |J| = 8k+1$). Then there exist a board $(P, Q, J)$ (on the same $J$, possibly swapping $P_0, Q_0$ or transferring the star center $s$ between them), a subset $A \subseteq P$, and integers $a := 2k - |P|$, $b := 2k - |Q|$ such that:}
+\point{1.}\emph{$0 \le a \le b$, $a + b \le k - 1$, $|P| \le |A| + 1$, and $k + 1 \le |Q| \le |A|$;}
+\point{2.}\emph{there exists $s'$ with $(A, Q, s')$ live in $B$;}
+\point{3.}\emph{if $A \ne P$, then $A = P \setminus \{s\}$ for some $s \in P$ such that $Q \cup \{s\}$ is a $G$-clique and $B$ is complete between $A$ and $Q$;}
+\point{4.}\emph{every $x \in J$ belongs to $\mathrm{Good}_{B,G}(A, J) \cup \mathrm{Good}_{B,G}(Q, J)$;}
+\point{5.}\emph{$Q \cup \mathrm{heavy}_B(A, J)$ is $B$-independent with $|\mathrm{heavy}_B(A, J)| \le |P|$, and $A \cup \mathrm{heavy}_B(Q, J)$ is $B$-independent with $|\mathrm{heavy}_B(Q, J)| \le |P|$ and $\mathrm{heavy}_B(A, J) \cap \mathrm{heavy}_B(Q, J) = \emptyset$;}
+\point{6.}\emph{if $a > 0$, then either $2a + (|P| - |A|) + 2 \le k$, or both $2a + (|P| - |A|) + 1 \le k$ and $2|\mathrm{Good}_{B,G}(A, J)| \ge 5k$.}
+
+\emph{Proof.} Let $s \in P_0 \cup Q_0$ be the $G$-cross-star center of $(P_0, Q_0, J)$.
+\point{$\bullet$}\emph{Case 1 (Live center):} If $(P_0, Q_0, s)$ is live in $B$, we have two candidate orientations $(P_0, Q_0, P_0)$ and $(Q_0, P_0, Q_0)$ of the triple $(P, Q, A)$.
+\point{$\bullet$}\emph{Case 2 (Universal center):} Otherwise, after flipping $(P_0, Q_0)$ if needed, $s \in P_0$ has no $B$-neighbor in $Q_0$. Then $s$ is completely $G$-adjacent to $Q_0$, so $Q_0 \cup \{s\}$ is a $G$-clique and $(Q_0 \cup \{s\}, P_0 \setminus \{s\}, J)$ is also a valid board. Since $|Q_0 \cup \{s\}| \le 2k$, we have $|P_0 \setminus \{s\}| = m - |Q_0 \cup \{s\}| \ge k+1$, and $B$ is complete between $P_0 \setminus \{s\}$ and $Q_0$ (hence $(P_0 \setminus \{s\}, Q_0, s')$ is live for any $s' \in P_0 \setminus \{s\}$). Here our two candidate orientations for $(P, Q, A)$ are $(P_0, Q_0, P_0 \setminus \{s\})$ and $(Q_0 \cup \{s\}, P_0 \setminus \{s\}, Q_0)$.
+
+In both cases, by Lemma 3.3, every $x \in J$ is good on at least one of the two residual sets ($P_0, Q_0$ in Case 1; $P_0 \setminus \{s\}, Q_0$ in Case 2). When $m = 3k+1$, $|J| = 5k$, so at least one of the two residual sets satisfies $2|\mathrm{Good}_{B,G}(\cdot, J)| \ge 5k$. Choose the orientation $(P, Q, A)$ so that $|Q| \le |A|$, breaking a tie $|Q| = |A|$ at $m = 3k+1$ in favor of the side with $2|\mathrm{Good}_{B,G}(A, J)| \ge 5k$.
+
+Properties (1)–(4) follow directly. Property (5) follows from Lemma 3.2 (since $|A| \ge |Q| \ge k+1 \ge \ell+1$) and $\alpha(B) \le m$: $|Q| + |\mathrm{heavy}_B(A, J)| \le m = |P| + |Q|$ gives $|\mathrm{heavy}_B(A, J)| \le |P|$, and $|A| + |\mathrm{heavy}_B(Q, J)| \le m \Rightarrow |\mathrm{heavy}_B(Q, J)| \le m - |A| \le m - |Q| = |P|$. For (6), compute directly using $a = 2k - |P|$ and $|P| + |Q| = m$:
+\[
+\displayfit{k - \bigl(2a + (|P| - |A|)\bigr) = k - (4k - |P| - |A|) = (m - 3k) + (|A| - |Q|) \ge 1.}
+\]
+If this quantity is at most $1$, we must have equality $m = 3k+1$ and $|A| = |Q|$, in which case our tie-breaking rule guarantees $2|\mathrm{Good}_{B,G}(A, J)| \ge 5k$. $\square$
+
+\subsection{Deficit Matching, Second Stability, and Tight Red-Clique Conflict}
+
+We next establish three reusable elimination lemmas completely from first principles for all $k \ge 3$.
+
+\textbf{Lemma 3.5 (Deficit Matching and Extension Bounds).} \emph{Let $R$ be a graph with $\alpha(R) \le m$, and let $U, Q \subseteq V$ be disjoint $R$-independent sets with $|U| + d = m$.}
+\emph{(a) (Deficit Matching.) If $y \in V$ satisfies $d_R(y, Q) \ge d + 2$, then there exist distinct $q_1, q_2 \in Q$ and distinct $u_1, u_2 \in U$ such that $y q_1, q_1 u_1, y q_2, q_2 u_2 \in E(R)$.}
+\emph{(b) (Crossed Choice.) If $y, z \in V$ each admit a pair of vertex-disjoint $2$-edge $R$-routes into $Q \times U$ as in (a), then there exist distinct $q_1, q_2 \in Q$ and distinct $u_1, u_2 \in U$ such that $y q_1, q_1 u_1, z q_2, q_2 u_2 \in E(R)$.}
+\emph{(c) (Independent-Set Extension Bound.) Suppose $t \ge 2$, $R$ is $C_{2t+1}$-free, $A \cup U$ is disjoint from $Q$ and from an $R$-independent set $Y$, every two distinct $u, v \in U$ are joined by a simple $R$-path of length $2t - 2$ in $A \cup U$, and every $y \in Y$ satisfies $d_R(y, Q) \ge d + 2$. Then $U \cup Y$ is $R$-independent and $|Y| \le d$.}
+\emph{(d) (Unconditional Deficit Elimination for $t \ge 4$.) In (c), if $t \ge 4$, $Q \cap Y = \emptyset$, and in addition every two distinct $u, v \in U$ are joined by a simple $R$-path of length $2t - 4$ in $A \cup U$, then the hypothesis that $Y$ is $R$-independent may be omitted: $U \cup Y$ is automatically $R$-independent and $|Y| \le d$.}
+
+\emph{Proof.} (a) For any $D \subseteq Q$, let $N_U(D) := \{u \in U : \exists q \in D,\, qu \in E(R)\}$. Then $(U \setminus N_U(D)) \cup D$ is $R$-independent, so $|U| - |N_U(D)| + |D| \le m = |U| + d$, i.e., $|N_U(D)| \ge |D| - d$. Setting $D := N_R(y, Q)$ ($|D| \ge d + 2$) gives $|N_U(D)| \ge 2$, so choose distinct $u_1, u_2 \in N_U(D)$ with neighbors $q_1, q_2 \in D$. If $q_1 \ne q_2$, we are done. If $q_1 = q_2 =: q$, then $|N_U(D \setminus \{q\})| \ge |D| - 1 - d \ge 1$, so there exist $s \in D \setminus \{q\}$ and $w \in U$ with $sw \in E(R)$. Choosing $u_i \in \{u_1, u_2\} \setminus \{w\}$ gives the vertex-disjoint routes $y - s - w$ and $y - q - u_i$.
+
+(b) Let $y - q_1 - u_1$, $y - q_2 - u_2$ and $z - p_1 - v_1$, $z - p_2 - v_2$ be the given pairs. Suppose for contradiction that every route for $y$ shares its $Q$- or $U$-vertex with every route for $z$. Because $q_1 \ne q_2$ and $u_1 \ne u_2$, the route $z - p_1 - v_1$ must satisfy either $(p_1, v_1) = (q_1, u_2)$ or $(p_1, v_1) = (q_2, u_1)$. In either case $p_1 \in \{q_1, q_2\}$, so $y p_1 \in E(R)$. Then $y - p_1 - v_1$ and $z - p_2 - v_2$ are vertex-disjoint, contradiction.
+
+(c) For any $u \in U$ and $y \in Y$, apply (a) to obtain $y - q_1 - v_1$ and $y - q_2 - v_2$ with $v_1 \ne v_2 \in U$. Choose $i \in \{1, 2\}$ with $v_i \ne u$. Note $y \ne q_i$ since $y q_i \in E(R)$ and $R$ is simple. If $uy \in E(R)$, the length-$(2t-2)$ $R$-path in $A \cup U$ from $v_i$ to $u$ closes via $u - y - q_i - v_i$ to a $C_{2t+1}$ in $R$, contradiction. Thus no $R$-edge joins $U$ to $Y$. Since $U$ and $Y$ are $R$-independent and disjoint, $U \cup Y$ is $R$-independent, giving $|U| + |Y| \le m = |U| + d$, so $|Y| \le d$.
+
+(d) By the proof of (c), no $R$-edge joins $U$ to $Y$. If $yz \in E(R)$ for $y, z \in Y$, apply (a)–(b) to obtain disjoint routes $y - q_1 - u_1$ and $z - q_2 - u_2$ ($q_1 \ne q_2 \in Q$, $u_1 \ne u_2 \in U$). Since $Q, Y, A \cup U$ are pairwise disjoint, the length-$(2t-4)$ $R$-path from $u_1$ to $u_2$ in $A \cup U$ closes via $u_2 - q_2 - z - y - q_1 - u_1$ to a $C_{2t+1}$ in $R$, contradiction. Hence $Y$ is $R$-independent, and (c) applies. $\square$
+
+\textbf{Lemma 3.6 (Second Stability on $Q \cup Y$).} \emph{Let $(R, B, G; k, m, t, \ell)$ be a palette with $k \ge 3$. Let $Q, Y \subseteq V$ be disjoint with $|Q| \ge 3$, $Q$ a $G$-clique, $Q \cup Y$ $B$-independent, and $|Q| + |Y| \ge 3k + 1$. Then there exists an $R$-independent subset $Z \subseteq Y$ such that}
+\[
+\displayfit{|Z| \ge |Q| + |Y| - 2k - 1 \qquad \text{and} \qquad d_R(z, Q) \ge |Q| - 1 \quad \text{for every } z \in Z.}
+\]
+
+\emph{Proof.} Since $Q \cup Y$ is $B$-independent, the induced coloring of $K_{Q \cup Y}$ uses only $R$ (avoiding $C_{2t+1}$, $t \in \{2, k\}$) and $G$ (avoiding $C_{2k+1}$). By Lemma 3.1 applied to $(R, G)$ on $Q \cup Y$, there is a partition $Q \cup Y = C \sqcup D$ with $|D| \le |C| \le 2k$ in which either $R$ is bipartite across $(C, D)$ with a $G$-cross-star, or ($t = k$ and) $G$ is bipartite across $(C, D)$. The latter is impossible because $Q$ is a $G$-clique of size at least $3$ while $C$ and $D$ would be $G$-independent, forcing $|Q| = |Q \cap C| + |Q \cap D| \le 2$.
+
+Thus $C$ and $D$ are $R$-independent and every $G$-edge between $C$ and $D$ meets a star center $s \in C \cup D$. Because $Q$ is a $G$-clique, $Q \setminus \{s\}$ cannot intersect both $C$ and $D$; swapping $C$ and $D$ if necessary (both have size $\le 2k$), we may assume $Q \setminus \{s\} \subseteq C$. Set $Z := D \setminus \{s\}$. Then $Z \subseteq Y$, $Z$ is $R$-independent, $|Z| \ge |D| - 1 = |Q| + |Y| - |C| - 1 \ge |Q| + |Y| - 2k - 1$, and every $z \in Z$ has neither $B$-edges nor $G$-edges to $Q \setminus \{s\}$, hence $d_R(z, Q) \ge |Q \setminus \{s\}| \ge |Q| - 1$. $\square$
+
+\textbf{Lemma 3.7 (Common Green Neighborhood and Tight Red-Clique Conflict, all $k \ge 3$).}
+\emph{(a) (Common Green Neighborhood.) Let $G$ be $C_M$-free ($M \ge 3$), let $L$ be a $G$-clique, let $U$ be disjoint from $L$, and let $\rho \ge 2$ satisfy $|L| + \rho = M$ and $|U| \ge \rho$. If $d_G(z, L) \ge \rho$ for every $z \in U$, then there exists a $\rho$-element subset $S \subseteq L$ such that $N_G(z, L) = S$ for every $z \in U$.}
+\emph{(b) (Tight Red-Clique Conflict.) Let $k \ge 3$ and $t \in \{2, k\}$. Suppose $Q$ and $Y$ are disjoint with $|Q| = k + 1$, $|Y| = 2k - 1$, $Q$ is a $G$-clique, $G$ is $C_{2k+1}$-free, $R$ is $C_{2t+1}$-free, every edge inside $Q \cup Y$ lies in $R \cup G$, and every $x \in Y$ satisfies $d_G(x, Q) \ge k$. Suppose further that $A \cup U$ is disjoint from $Q \cup Y$, $U$ is an $R$-independent set with $|U| = \alpha(R)$, and every two distinct $u, v \in U$ are joined by a simple $R$-path of length $2t - 2$ in $A \cup U$. Then a contradiction ensues.}
+
+\emph{Proof.} (a) We first prove a forcing claim: \emph{for any $y \in U$, any $\rho$-subset $S \subseteq N_G(y, L)$, and any $z \in U \setminus \{y\}$, we have $N_G(z, L) = S$.} Since $|N_G(z, L)| \ge \rho = |S|$, it suffices to show $N_G(z, L) \subseteq S$. Suppose for contradiction that there exists $a \in N_G(z, L) \setminus S$. Choose $b \in N_G(z, L) \setminus \{a\}$ and a $(\rho - 2)$-element subset $W = \{w_1, \dots, w_{\rho-2}\} \subseteq U \setminus \{z, y\}$.
+
+We inductively build a spanning path forest $\mathcal{F}$ (vertex-disjoint paths whose endpoints all lie in $L$) such that each path $P_i \in \mathcal{F}$ has a designated left endpoint $\mathrm{left}(P_i) \in L$ and right endpoint $\mathrm{right}(P_i) \in L$ (coinciding when $|P_i| = 1$) and \textbf{$a$ is never a left endpoint}:
+\point{$\bullet$}\emph{Base step ($z$):} Start with the $|L|$ single-vertex paths $\{v\}$ ($v \in L$), and replace $\{a\}, \{b\}$ by the path $b - z - a$ with $\mathrm{left} = b$ and $\mathrm{right} = a$. This leaves $|L| - 1$ components covering $L \cup \{z\}$, with $a$ not a left endpoint.
+\point{$\bullet$}\emph{Inductive step ($w_j$, $1 \le j \le \rho - 2$):} Given $|L| - j$ components covering $L \cup \{z, w_1, \dots, w_{j-1}\}$, let $H_{\mathrm{left}} \subseteq L \setminus \{a\}$ be the set of their left endpoints ($|H_{\mathrm{left}}| = |L| - j$). Since $H_{\mathrm{left}} \cup N_G(w_j, L) \subseteq L$,
+\[
+\displayfit{|H_{\mathrm{left}} \cap N_G(w_j, L)| \ge (|L| - j) + \rho - |L| = \rho - j \ge 2.}
+\]
+Pick two distinct components $P_1, P_2$ whose left endpoints $u_1, u_2$ are adjacent to $w_j$, and merge them via $u_1 - w_j - u_2$. The new path has endpoints $\mathrm{right}(P_1), \mathrm{right}(P_2) \in L$, which are distinct (since $P_1, P_2$ are disjoint), so at least one is $\ne a$; designate that vertex as the new left endpoint and the other as the right endpoint. This leaves $|L| - (j + 1)$ components, preserving the invariant.
+\point{$\bullet$}\emph{Final step ($y$):} After inserting all of $W$, we have $|L| - \rho + 1$ components with $H_{\mathrm{left}} \subseteq L \setminus \{a\}$. Because $a \notin S$ as well, both $H_{\mathrm{left}}$ and $S$ lie inside $L \setminus \{a\}$ (of size $|L| - 1$), giving
+\[
+\displayfit{|H_{\mathrm{left}} \cap S| \ge (|L| - \rho + 1) + \rho - (|L| - 1) = 2.}
+\]
+Merging two components via $y$ yields a spanning path forest $\mathcal{F} = \{P_1, \dots, P_q\}$ ($q := |L| - \rho \ge 1$) of $L \cup \{z\} \cup W \cup \{y\}$, which has size $|L| + \rho = M \ge 3$, with all endpoints in the $G$-clique $L$.
+\point{$\bullet$}If $q = 1$, then $P_1$ has $M \ge 3$ vertices, so $\mathrm{left}(P_1) \ne \mathrm{right}(P_1) \in L$; adding the clique edge $\mathrm{right}(P_1)\,\mathrm{left}(P_1)$ closes $P_1$ into a $C_M$ in $G$.
+\point{$\bullet$}If $q \ge 2$, add the $q$ clique edges $\mathrm{right}(P_i)\,\mathrm{left}(P_{i+1})$ (indices modulo $q$). Since the components are pairwise vertex-disjoint, each edge connects distinct vertices of $L$. If some $P_i = \{u\}$ is a single vertex ($\mathrm{left}(P_i) = \mathrm{right}(P_i) = u$), its two incident connecting edges reach $\mathrm{right}(P_{i-1})$ and $\mathrm{left}(P_{i+1})$: when $q \ge 3$ these lie in distinct components $P_{i-1}, P_{i+1}$; when $q = 2$, the other component $P_{3-i}$ has $M - 1 \ge 2$ vertices, so $\mathrm{left}(P_{3-i}) \ne \mathrm{right}(P_{3-i})$. Hence the concatenated closed walk is a simple cycle $C_M$ in $G$, contradiction.
+
+This proves the forcing claim. Now pick distinct $x, y \in U$ (possible since $|U| \ge \rho \ge 2$) and choose a $\rho$-subset $S \subseteq N_G(y, L)$. By the forcing claim, $N_G(z, L) = S$ for every $z \in U \setminus \{y\}$; in particular $N_G(x, L) = S$, so $S \subseteq N_G(x, L)$ has size $\rho$. Applying the forcing claim a second time with $x$ in place of $y$ (and the same set $S$) yields $N_G(y, L) = S$ as well.
+
+(b) Apply (a) with $M = 2k+1$, $L = Q$, $U = Y$, and $\rho = k \ge 3$: all vertices of $Y$ share the exact same $k$-element green neighborhood $S \subseteq Q$. Let $\{w\} := Q \setminus S$. Then no $y \in Y$ is $G$-adjacent to $w$. Moreover, $Y$ is $G$-independent: if $u, v \in Y$ satisfied $uv \in E(G)$, pick a $(k-2)$-subset $H \subseteq Y \setminus \{u, v\}$ (possible since $|Y| = 2k - 1 \ge k$). Then $S = \{s_1, \dots, s_k\}$ and $\{w\} \cup H = \{y_1, \dots, y_{k-1}\}$ induce a complete bipartite $K_{k, k-1}$ in $G$, so
+\[
+\displayfit{u - v - s_1 - y_1 - s_2 - y_2 - \dots - y_{k-1} - s_k - u}
+\]
+is a $C_{2k+1}$ in $G$, contradiction. Since every edge of $Q \cup Y$ lies in $R \cup G$, $K := \{w\} \cup Y$ is an \textbf{$R$-clique of size $2k$}.
+
+If $t = 2$, then $|K| = 2k \ge 6 \ge 5$ directly contains a $C_5$ in $R$, contradiction. Suppose instead $t = k$. By maximality of $|U| = \alpha(R)$, every $x \in K$ has at least one $R$-neighbor in $U$. If two distinct $x, z \in K$ had distinct $R$-neighbors $u \ne v \in U$, the length-$(2k-2)$ $R$-path from $u$ to $v$ in $A \cup U$ would close via $v - z - x - u$ to a $C_{2k+1}$ in $R$, contradiction. Thus all vertices of $K$ share the same unique $R$-neighbor $u \in U$, making $K \cup \{u\}$ an $R$-clique of size $2k+1$, which contains $C_{2k+1}$ in $R$, contradiction. $\square$
+
+
+\section{Proof of Theorem 1: The Asymmetric Strong Bridge}
+
+We now eliminate every normalized board $(P, Q, J, A)$ from Lemma 3.4, first for all $k \ge 4$ and then for $k = 3$ ($N = 25$).
+
+Given $R, A, U, t$, we say $(A, U)$ forms a \textbf{$t$-pool} in $R$, written $\mathrm{Pool}(R, A, U, t)$, if:
+\point{1.}$U$ is $R$-independent;
+\point{2.}every two distinct $u, v \in U$ are joined by a simple $R$-path of length $2t - 2$ in $A \cup U$;
+\point{3.}if $t \ge 4$, every two distinct $u, v \in U$ are also joined by a simple $R$-path of length $2t - 4$ in $A \cup U$.
+
+\subsection{\texorpdfstring{General Case $k \ge 4$}{General Case k ≥ 4}}
+
+We begin with the elementary pair-thinning observation: given a set $C$ and a family $\mathcal{T}$ of $2$-element subsets of $C$, deleting one arbitrary vertex from each pair in $\mathcal{T}$ leaves a subset $E \subseteq C$ with $|E| \ge |C| - |\mathcal{T}|$ and $|E \cap D| \le 1$ for every $D \in \mathcal{T}$.
+
+\textbf{Lemma 4.1 (Pool Builder for $k \ge 4$).} \emph{Let $k \ge 4$, $(R, B, G; k, m, t, \ell)$ be a palette, $0 \le 2a \le k - 1$, $P$ be a $G$-clique with $|P| + a = 2k$ disjoint from $J$, and $A \subseteq P$ with $|P| \le |A| + 1$. Set $W := J \setminus \mathrm{heavy}_B(A, J)$ and assume $|W| \ge 2k + a$, and that whenever $a > 0$ either $2a + (|P| - |A|) + 2 \le k$ or both $2a + (|P| - |A|) + 1 \le k$ and $2|\mathrm{Good}_{B,G}(A, J)| \ge 5k$. Then there exists $U \subseteq W$ with $|W| \le |U| + a$ such that $\mathrm{Pool}(R, A, U, t)$ holds, and moreover if $a = 0$ then $d_R(x, A) \ge |A| - 2$ for every $x \in U$.}
+
+\emph{Proof.} Apply Theorem P2 to $(P, W, A)$ in $G$ to obtain $L \subseteq W$, $I \subseteq P$, $t_0 \ge 0$, and pairwise disjoint $2$-element subsets $\mathcal{T}$ of $C := A \setminus I$ with $|L| \le a$, $|I| + t_0 = |L|$, $(|L| > 0 \Rightarrow t_0 > 0)$, $|\mathcal{T}| \le t_0$, and every $x \in U := W \setminus L$ satisfying $d_G(x, C) \le 1$ or $N_G(x, C) \in \mathcal{T}$. Clearly $|U| = |W| - |L| \ge |W| - a \ge 2k$, and every $x \in U$ has $d_B(x, C) \le d_B(x, A) \le 1$. Also, if $k = 4$, then $2a \le 3$ forces $a \le 1$, hence $|\mathcal{T}| \le t_0 \le |L| \le 1$.
+
+Let $\delta := |P| - |A| \in \{0, 1\}$. Then $|C| \ge |A| - |I| = 2k - a - \delta - |I|$, so $|C| - |\mathcal{T}| \ge 2k - a - \delta - (|I| + t_0) \ge 2k - 2a - \delta$. Moreover, whenever $a > 0$, whether $|L| = 0$ or $|L| > 0$ (which gives $t_0 \ge 1$), we have $|I| \le a - 1$, so $|C| \ge 2k - 2a - \delta + 1$. We select a helper subset $D \subseteq U$ with $|D| \ge 2k$:
+\point{$\bullet$}If $a = 0$: $|L| = |I| = t_0 = |\mathcal{T}| = 0$, so $|C| = |A| \ge 2k - 1 \ge k + 3$ (as $k \ge 4$). Set $D := U$; ordinary width of Theorem P3 holds.
+\point{$\bullet$}If $a > 0$ and $2a + \delta + 2 \le k$: $|C| \ge k + 3$ and $|C| - |\mathcal{T}| \ge k + 2$. Set $D := U$; ordinary width of Theorem P3 holds.
+\point{$\bullet$}If $a > 0$ and $2a + \delta + 1 \le k$ with $2|\mathrm{Good}_{B,G}(A, J)| \ge 5k$: $|C| \ge k + 2$ and $|C| - |\mathcal{T}| \ge k + 1$. Set $D := \mathrm{Good}_{B,G}(A, J) \setminus L \subseteq U$. Since $2|L| \le 2a \le k - 1$, we have $2|D| \ge 5k - (k - 1) = 4k + 1$, so $|D| \ge 2k + 1 > 2k$, and every $x \in D$ has $d_B(x, C) = 0$ or $d_G(x, C) = 0$; balanced width of Theorem P3 holds.
+
+Hence for all distinct $u, v \in U$, applying Theorem P3 with $H := D \setminus \{u, v\}$ ($|H| \ge 2(k - 1)$) produces a simple $R$-path in $C \cup U \subseteq A \cup U$ of length $2j$ for every $2 \le j \le k$.
+\point{$\bullet$}If $t = k$: taking $j = k$ shows $U$ is $R$-independent (any $R$-edge $uv$ would close a $C_{2k+1}$), while $j = k - 1$ and $j = k - 2$ give paths of lengths $2k - 2$ and $2k - 4$.
+\point{$\bullet$}If $t = 2$: taking $j = 2$ (length $4$) shows $U$ is $R$-independent (any $R$-edge $uv$ closes a $C_5$). For length-$2$ paths, thin $\mathcal{T}$ out of $C$ to obtain $E \subseteq C$ with $|E| \ge |C| - |\mathcal{T}|$ and $|E \cap T| \le 1$ for every $T \in \mathcal{T}$. Since $|E| \ge 2k - 1 \ge 7$ when $a = 0$ and $|E| \ge 2k - 2a - \delta \ge k + 1 \ge 5$ when $a > 0$, we always have $|E| \ge 5$. For every $x \in U$, $x$ has at most $1$ $B$-neighbor and at most $1$ $G$-neighbor in $E$, so $|\mathrm{miss}_R(E, x)| \le 2$. Thus any distinct $u, v \in U$ satisfy $|\mathrm{slot}_R(E, u, v)| \ge |E| - 4 \ge 1$, supplying a $2$-edge $R$-path $u - z - v$ with $z \in E \subseteq A$.
+
+Finally, if $a = 0$ then $I = \emptyset$ and $\mathcal{T} = \emptyset$, so every $x \in U$ has $d_B(x, A) \le 1$ and $d_G(x, A) \le 1$, giving $d_R(x, A) \ge |A| - 2$. $\square$
+
+\textbf{Proof of Theorem 1 for $k \ge 4$.} Take the normalized board $(P, Q, J, A)$ with defects $a = 2k - |P|$ and $b = 2k - |Q|$ from Lemma 3.4, and set $Y := \mathrm{heavy}_B(A, J)$. Since $a \le b$ and $a + b \le k - 1$, we have $2a \le k - 1$. Also $|J| = 8k + 1 - m = 4k + 1 + a + b$ and $|Y| \le |P| = 2k - a$, so
+\[
+\displayfit{|J \setminus Y| = |J| - |Y| \ge (4k + 1 + a + b) - (2k - a) = 2k + 1 + 2a + b \ge 2k + a.}
+\]
+By Lemma 4.1, we obtain $U \subseteq J \setminus Y$ with $|J \setminus Y| \le |U| + a$ and $\mathrm{Pool}(R, A, U, t)$ (and $d_R(x, A) \ge |A| - 2$ for all $x \in U$ if $a = 0$). We split into two cases.
+
+\emph{Case I: Dual-Anchor Case ($a = 0$ and $b \le 1$).}
+Here $|P| = 2k$, $|A| \ge 2k - 1 \ge 7$, $|Q| = 2k - b$, $|J| = 4k + 1 + b$, $U = J \setminus Y$, and every $x \in U$ satisfies $d_R(x, A) \ge |A| - 2$. Let $X := \mathrm{heavy}_B(Q, J)$. By Lemma 3.4(5), $X \cap Y = \emptyset$ and $|X| \le 2k$. Thus $|J \setminus X| \ge (4k + 1 + b) - 2k = 2k + 1 + b \ge 2k + b$, $2b \le 2 \le k - 1$, and when $b = 1$ we have $2b + (|Q| - |Q|) + 2 = 4 \le k$. Applying Lemma 4.1 to the second anchor $(Q, J, Q)$ (with defect $b$) produces $W_2 \subseteq J \setminus X$ with $|J \setminus X| \le |W_2| + b$ and $\mathrm{Pool}(R, Q, W_2, t)$.
+
+Because $|U| + |W_2| \ge (|J| - |Y|) + (|J| - |X| - b) = |J| + (4k + 1 - |Y| - |X|) \ge |J| + 1 > |J|$, the intersection $U \cap W_2$ is nonempty; fix $w \in U \cap W_2$. We claim $U \cup W_2$ is $R$-independent. Since $U$ and $W_2$ are $R$-independent, suppose $x \in U \setminus W_2$ and $y \in W_2$ satisfy $xy \in E(R)$. Then $y \ne w$ (as $xw \notin E(R)$). Since $x, w \in U$ and $|A| \ge 5$, they share a common $R$-neighbor $z \in A$ ($|N_R(x, A) \cap N_R(w, A)| \ge |A| - 4 \ge 1$). Note $x, z \notin Q \cup W_2$. The length-$(2t-2)$ $R$-path from $w$ to $y$ in $Q \cup W_2$ (from $\mathrm{Pool}(R, Q, W_2, t)$) closes via $y - x - z - w$ to a $C_{2t+1}$ in $R$, contradiction.
+
+Finally, since $Y \subseteq J \setminus X$ and $W_2 \subseteq J \setminus X$, we have $|Y \cap W_2| \ge |Y| + |W_2| - |J \setminus X| \ge |Y| - b$. Because $U \subseteq J \setminus Y$ is disjoint from $Y \cap W_2$,
+\[
+\displayfit{|U \cup W_2| \ge |U| + |Y \cap W_2| \ge (|J| - |Y|) + (|Y| - b) = |J| - b = 4k + 1 > 4k - b = m \ge \alpha(R),}
+\]
+a contradiction.
+
+\emph{Case II: Single-Anchor Case ($a \ge 1$ or $b \ge 2$).}
+Set $d := m - |U| \ge 0$. From $|U| \ge |J| - |Y| - a = 4k + 1 + b - |Y|$ and $m = 4k - a - b$, we obtain the \textbf{deficit inequality}
+\[
+d + a + 2b + 1 \le |Y|. \tag{4.1}
+\]
+We distinguish three exhaustive subcases.
+
+\emph{Subcase II.1: $a > 0$ or $|Y| \le 2k - 2$.}
+If $a > 0$, then $|Y| \le 2k - a$ and (4.1) give $d + 2a + 2b + 1 \le 2k$, hence $d + 2b + 3 \le 2k$; if $a = 0$ and $|Y| \le 2k - 2$, (4.1) directly gives $d + 2b + 3 \le 2k$. In particular $2b \le 2k - 3$, so $b \le k - 2$ (hence $b \le k - 1$ and $2k - 2b \ge 4$). Also, since either $a \ge 1$ (so $b \ge a \ge 1$) or $b \ge 2$, we have $a + b \ge 2$, so (4.1) yields $|Y| \ge d + b + 3$.
+
+Apply Theorem P2 to the $G$-clique $Q$ (of size $2k - b$) and the disjoint set $Y$ (taking the subset parameter of Theorem P2 to be all of $Q$), obtaining $L' \subseteq Y$, $I' \subseteq Q$, $t_0' \ge 0$, and pairwise disjoint pairs $\mathcal{T}'$ in $Q \setminus I'$ with $|L'| \le b$, $|I'| + t_0' = |L'|$, and $|\mathcal{T}'| \le t_0'$. Thinning $\mathcal{T}'$ out of $Q \setminus I'$ leaves $C \subseteq Q$ and $Z := Y \setminus L' \subseteq Y$ such that:
+\point{$\bullet$}$|Z| \ge |Y| - b \ge d + 3$ (so $|Z| \ge 3$ and $|Z| > d$);
+\point{$\bullet$}$|C| \ge |Q| - |I'| - |\mathcal{T}'| \ge (2k - b) - b = 2k - 2b \ge \max(4, d + 3)$;
+\point{$\bullet$}every $z \in Z$ has $d_G(z, C) \le 1$ and $d_B(z, C) = 0$ (since $Q \cup Y$ is $B$-independent), hence $d_R(z, C) \ge |C| - 1 \ge d + 2$.
+
+If $t = k$ ($k \ge 4$), Lemma 3.5(d) yields $|Z| \le d$, contradicting $|Z| \ge d + 3$. If $t = 2$, we first check that $Z$ is $R$-independent: if $x, y \in Z$ satisfied $xy \in E(R)$, pick $z \in Z \setminus \{x, y\}$ (possible since $|Z| \ge 3$). Because each of $x, y, z$ misses at most one vertex of $C$ in $R$ and $|C| \ge 4$, both $N_R(x, C) \cap N_R(z, C)$ and $N_R(y, C) \cap N_R(z, C)$ have size at least $|C| - 2 \ge 2$; choosing distinct $u$ from the former and $v$ from the latter produces the $R$-cycle $x - u - z - v - y - x$ of length $5$, contradiction. Thus $Z$ is $R$-independent, and Lemma 3.5(c) gives $|Z| \le d$, contradicting $|Z| \ge d + 3$.
+
+\emph{Subcase II.2: $a = 0$, $|Y| \ge 2k - 1$, and $|Q| + |Y| \ge 3k + 1$.}
+Here $b \ge 2$ and $|Y| \le |P| = 2k$. By Lemma 3.6 applied to $Q \cup Y$, there is an $R$-independent subset $Z \subseteq Y$ with $|Z| \ge |Q| + |Y| - 2k - 1 = |Y| - b - 1$ and $d_R(z, Q) \ge |Q| - 1 = 2k - b - 1$ for every $z \in Z$. By (4.1), $d \le |Y| - 2b - 1$. Since $b \ge 2$:
+\point{$\bullet$}$d + 2 \le |Y| - 2b + 1 \le 2k - 2b + 1 \le 2k - b - 1 \le d_R(z, Q)$ for all $z \in Z$;
+\point{$\bullet$}$|Z| \ge |Y| - b - 1 > |Y| - 2b - 1 \ge d$.
+
+This contradicts Lemma 3.5(c), which forces $|Z| \le d$.
+
+\emph{Subcase II.3: $a = 0$, $|Y| \ge 2k - 1$, and $|Q| + |Y| \le 3k$.}
+Since $|Q| \ge k + 1$ and $|Y| \ge 2k - 1$, equality holds everywhere: $|Q| = k + 1$, $|Y| = 2k - 1$, $b = k - 1$, and $m = 3k + 1$. Then (4.1) gives $d + 2(k - 1) + 1 \le 2k - 1$, forcing $d = 0$ and $|U| = m = \alpha(R)$. Applying Lemma 3.5(c) to singletons $\{x\} \subseteq Y$ with $d = 0$ shows $d_R(x, Q) \le 1$ for every $x \in Y$. Because $Q \cup Y$ is $B$-independent, $d_G(x, Q) \ge |Q| - 1 = k$ for every $x \in Y$. Lemma 3.7(b) immediately yields a contradiction. $\square$
+
+
+\subsection{\texorpdfstring{Order $25$ ($k = 3$)}{Order 25 (k = 3)}}
+
+We now prove Theorem 1 at $k = 3$ ($N = 25$, $m \ge 10$, $t, \ell \in \{2, 3\}$) directly without invoking Theorems P2 or P3 (using only Theorem P1 at $k = 3$).
+
+\subsubsection*{Elementary Four- and Six-Edge Path Builders}
+
+\textbf{Lemma 4.2 (Three-Slot Representatives and Three-Helpers).}
+\emph{(a) If finite sets $C, D, E$ satisfy $|C| \ge 1$, $|D| \ge 2$, $|E| \ge 2$, and $|D \cup E| \ge 3$, then there exist pairwise distinct $a \in C$, $b \in D$, $c \in E$.}
+\emph{(b) Let $d \ge 1$ and $|A| \ge 2d + 2$. If $x, y, z$ each satisfy $|\mathrm{miss}_R(A, \cdot)| \le d$, then either $|\mathrm{slot}_R(A, x, y) \cup \mathrm{slot}_R(A, y, z)| \ge 3$ or $|\mathrm{slot}_R(A, x, z) \cup \mathrm{slot}_R(A, z, y)| \ge 3$.}
+
+\emph{Proof.} (a) Pick $a \in C$, $b \in D \setminus \{a\}$, and $c \in E \setminus \{a\}$. If $b \ne c$, done. If $b = c$, since $|D \cup E| \ge 3$, pick $z \in (D \cup E) \setminus \{a, b\}$ and replace either $b$ or $c$ by $z$ according as $z \in D$ or $z \in E$.
+
+(b) Let $M := \mathrm{miss}_R(A, x) \cap \mathrm{miss}_R(A, z)$. If $|M| < d$, then every $a \in A \setminus (\mathrm{miss}_R(A, y) \cup M)$ lies in $\mathrm{slot}_R(A, x, y) \cup \mathrm{slot}_R(A, y, z)$, which therefore has size at least $|A| - d - (d - 1) \ge 3$. If $|M| = d$, then $\mathrm{miss}_R(A, x) = \mathrm{miss}_R(A, z)$, so $|\mathrm{slot}_R(A, x, z)| = |A| - |\mathrm{miss}_R(A, x)| \ge d + 2 \ge 3$. $\square$
+
+\textbf{Lemma 4.3 (Wide and Narrow $4$- and $6$-Edge Paths).} \emph{Let $A, U$ be disjoint, $H \subseteq U$ with $|H| \ge 4$, and $x, y \in U$ distinct. Each of the following conditions ensures both a $4$-edge and a $6$-edge simple $R$-path between $x$ and $y$ in $A \cup U$ (and hence rules out $xy \in E(R)$ whenever $R$ avoids $C_{2t+1}$ for $t \in \{2, 3\}$):}
+\emph{(a) (Wide paths.) For all $u, v \in H$, $|\mathrm{slot}_R(A, x, u)| \ge 2$, $|\mathrm{slot}_R(A, v, y)| \ge 2$, and $|\mathrm{slot}_R(A, u, v)| \ge 3$.}
+\emph{(b) (Narrow paths.) There exists $d \ge 1$ with $|A| \ge 2d + 2$ such that $y \in H$, $|\mathrm{miss}_R(A, x)| \le d + 1$, and $|\mathrm{miss}_R(A, w)| \le d$ for every $w \in H$.}
+
+\emph{Proof.} Since $|H \setminus \{x, y\}| \ge 2$, choose distinct helpers $u, v \in H \setminus \{x, y\}$.
+(a) For length $4$, pick $a \in \mathrm{slot}_R(A, x, u)$ and $b \in \mathrm{slot}_R(A, u, y) \setminus \{a\}$, forming $x - a - u - b - y$. For length $6$, pick distinct $a \in \mathrm{slot}_R(A, x, u)$ and $c \in \mathrm{slot}_R(A, v, y)$ (each set has size $\ge 2$), then pick $b \in \mathrm{slot}_R(A, u, v) \setminus \{a, c\}$ (size $\ge 3$), forming $x - a - u - b - v - c - y$.
+
+(b) Every $w, w' \in H$ satisfy $|\mathrm{slot}_R(A, x, w)| \ge |A| - (2d + 1) \ge 1$ and $|\mathrm{slot}_R(A, w, w')| \ge |A| - 2d \ge 2$. Pick $a \in \mathrm{slot}_R(A, x, u)$ and $b \in \mathrm{slot}_R(A, u, y) \setminus \{a\}$ for the $4$-edge path. By Lemma 4.2(b) applied to $(y, u, v)$ in that order, after swapping $u$ and $v$ if necessary we have $|\mathrm{slot}_R(A, u, v) \cup \mathrm{slot}_R(A, v, y)| \ge 3$. Lemma 4.2(a) applied to $\mathrm{slot}_R(A, x, u)$, $\mathrm{slot}_R(A, u, v)$, and $\mathrm{slot}_R(A, v, y)$ yields pairwise distinct $a, b, c$ forming the $6$-edge path $x - a - u - b - v - c - y$. $\square$
+
+\subsubsection*{\texorpdfstring{Green Trimming for $5$- and $6$-Cliques}{Green Trimming for 5- and 6-Cliques}}
+
+\textbf{Lemma 4.4 ($C_7$-Free Clique Trimming).} \emph{Let $G$ be $C_7$-free, let $P$ be a $G$-clique disjoint from $J$, and let $A \subseteq P$ with $5 \le |A| \le |P| \le 6$.}
+\emph{(a) If $|P| = 6$, then $d_G(x, P) \le 1$ for every $x \in J$.}
+\emph{(b) If $|P| = 5$, then there exist $D \subseteq P$ and $L \subseteq J$ with $|D| \ge 4$, $|L| \le 1$, $|D| \ge 4 + |L|$, and $d_G(x, D) \le 1$ for every $x \in J \setminus L$.}
+\emph{(c) Consequently, in all cases ($5 \le |A| \le |P| \le 6$) there exist $C \subseteq A$ and $L \subseteq J$ with $|C| \ge 4 + |L|$, $|P| + |L| \le 6$, $|P| \le |C| + 1$, $(|A| = 6 \Rightarrow |C| = 6)$, and $d_G(x, C) \le 1$ for every $x \in J \setminus L$.}
+
+\emph{Proof.} (a) If $x \in J$ had two distinct $G$-neighbors $u, v \in P$, a $6$-vertex $G$-path from $u$ to $v$ in the $6$-clique $P$ would close via $x$ to a $C_7$ in $G$.
+(b) Let $H_G := \{x \in J : d_G(x, P) \ge 2\}$. If $|H_G| \le 1$, take $D = P$ and $L = H_G$. If $|H_G| \ge 2$, apply Lemma 3.7(a) with $M = 7$, $L = P$, $U = H_G$, and $\rho = 2$: all $x \in H_G$ share the exact same $2$-element green neighborhood $S \subseteq P$. Deleting one vertex $z \in S$ and setting $D := P \setminus \{z\}$ ($|D| = 4$) and $L := \emptyset$ gives $d_G(x, D) \le 1$ for all $x \in J$.
+(c) Take $(C, L) = (A, \emptyset)$ if $|P| = 6$, and apply (b) if $|P| = 5$ (so $A = P$). $\square$
+
+\subsubsection*{Two-Band Join Lemma}
+
+Given $S \subseteq V$, a \textbf{band} $(C, H, L, d)$ for $(R, S)$ consists of $C$ disjoint from $S$, subsets $H, L \subseteq S$, and $d \ge 1$ such that $|S| \le |L| + 6$, $|C| \ge 2d + 2$, $|\mathrm{miss}_R(C, x)| \le d$ for all $x \in H$, $|\mathrm{miss}_R(C, x)| \le d + 1$ for all $x \in L$, and $(|C| \ge 6 \Rightarrow |H| \ge 4)$.
+
+\textbf{Lemma 4.5 (Two-Band Elimination).} \emph{Suppose $R$ is $C_{2t+1}$-free ($t \in \{2, 3\}$), $\alpha(R) \le m$, $|S| \ge 13$, and $m < |S|$. Let $(C, H, L, d)$ and $(D, F, M, e)$ be two bands for $(R, S)$ with $C \cap D = \emptyset$ and $S \subseteq H \cup F$. Suppose further that}
+\[
+\displayfit{(|S| \ge m + 2 \;\text{ or }\; |C|, |D| \ge 6) \qquad \text{and} \qquad (|S| \ge m + 3 \;\text{ or }\; |C|, |D| \ge 5).}
+\]
+\emph{Then a contradiction ensues.}
+
+\emph{Proof.} By symmetry, assume $|F| \le |H|$. Since $|H| + |F| \ge |S| \ge 13$, we have $|H| \ge 7 \ge 4$. By Lemma 4.3(b), $H$ is $R$-independent.
+
+We first establish a cross-closure fact: \emph{if $x \in H$, $y \in F \setminus H$, and there exists $z \in M \setminus \{x, y\}$ with $|\mathrm{miss}_R(C, z)| \le d + 1$, then $xy \notin E(R)$.} Indeed, $|\mathrm{slot}_R(D, y, z)| \ge |D| - e - (e + 1) \ge 1$, giving $w \in D$ $R$-adjacent to both $y$ and $z$. Note $y, w \notin C \cup (H \cup \{z\})$. If $t = 2$, $|\mathrm{slot}_R(C, z, x)| \ge |C| - (d + 1) - d \ge 1$ gives $v \in C$ $R$-adjacent to $z, x$, closing the $C_5$ $z - v - x - y - w - z$. If $t = 3$, Lemma 4.3(b) on $C \cup (H \cup \{z\})$ yields a $4$-edge $R$-path from $z$ to $x$, which closes via $x - y - w - z$ to a $C_7$.
+
+Next we show \emph{no $R$-edge joins $H$ to $F$}. Suppose $x \in H$, $y \in F \setminus H$, and $xy \in E(R)$.
+\point{$\bullet$}If $|F| \ge 4$: since $|L|, |M| \ge |S| - 6$, $|L \cap M| \ge |S| - 12 \ge 1$; pick $z \in L \cap M$. If $z = x$, then $x \in M$ and Lemma 4.3(b) on $(D, F)$ rules out $xy \in E(R)$; if $z = y$, then $y \in L$ and Lemma 4.3(b) on $(C, H)$ rules out $xy \in E(R)$; if $z \notin \{x, y\}$, the cross-closure fact applies.
+\point{$\bullet$}If $|F| \le 3$: then $|H| \ge |S| - 3$, so $|H \cap M| \ge (|S| - 3) + (|S| - 6) - |S| = |S| - 9 \ge 4 \ge 2$; pick $z \in (H \cap M) \setminus \{x\}$. Since $y \notin H$, $z \ne y$, and $|\mathrm{miss}_R(C, z)| \le d \le d + 1$, so the cross-closure fact applies.
+
+Now if $F$ were $R$-independent, then $H \cup F \supseteq S$ would be $R$-independent, contradicting $\alpha(R) \le m < |S|$. Thus $F$ is \emph{not} $R$-independent. By Lemma 4.3(b) and the band axiom, $|F| \le 3$ and $|D| \le 5$. Moreover, we cannot have $|F| = 3$ and $|D| = 5$: in that case $e = 1$ (since $2e + 2 \le 5$); for any $x \ne y \in F$, let $u$ be the third vertex of $F$ and pick $v \in M \setminus F$ (possible since $|M| \ge |S| - 6 \ge 7 > 3$). Then $|\mathrm{slot}_R(D, v, w)| \ge 5 - 2 - 1 = 2$ for every $w \in F$ and $|\mathrm{slot}_R(D, u, y)| \ge 5 - 1 - 1 = 3$; picking distinct $c_1 \in \mathrm{slot}_R(D, x, v)$ and $c_2 \in \mathrm{slot}_R(D, v, u)$, and then $c_3 \in \mathrm{slot}_R(D, u, y) \setminus \{c_1, c_2\}$ (plus $c_2' \in \mathrm{slot}_R(D, v, y) \setminus \{c_1\}$), yields both the $4$-edge path $x - c_1 - v - c_2' - y$ and the $6$-edge path $x - c_1 - v - c_2 - u - c_3 - y$, forcing $F$ to be $R$-independent, contradiction.
+
+Finally, since $|H| \le \alpha(R) \le m < |S|$, pick $y \in S \setminus H \subseteq F$. Because no $R$-edge joins $H$ to $F$, $H \cup \{y\}$ is $R$-independent, giving $|H| \le m - 1$. Now:
+\point{$\bullet$}if $|F| \le 2$, then $|D| \le 5$ triggers $|S| \ge m + 2$, contradicting $|S| \le |H| + |F| \le (m - 1) + 2 = m + 1$;
+\point{$\bullet$}if $|F| = 3$, then $|D| = 4$ triggers $|S| \ge m + 3$, contradicting $|S| \le |H| + |F| \le (m - 1) + 3 = m + 2$. $\square$
+
+\subsubsection*{\texorpdfstring{Completion of Theorem 1 for $k = 3$}{Completion of Theorem 1 for k = 3}}
+
+Take the normalized board $(P, Q, J, A)$ from Lemma 3.4 at $k = 3$: we have $4 \le |Q| \le |A| \le |P| \le 6$, $|P| \le |A| + 1$, $|P| + |Q| = m \ge 10$, $m + |J| = 25$, and if $A \ne P$ then $A = P \setminus \{s\}$ with $Q \cup \{s\}$ a $G$-clique (hence $|Q| \le 5$) and $B$ complete between $A$ and $Q$. Also $|\mathrm{heavy}_B(A, J)|, |\mathrm{heavy}_B(Q, J)| \le |P| \le 6$. We split according to $|Q|$.
+
+\textbf{Branch 1: Balanced Splits ($|Q| \ge 5$).}
+Apply Lemma 4.4(c) to $(P, A)$ and $(Q, Q)$ to obtain $(C, L)$ and $(D, M)$ with $|C| \ge 4 + |L|$, $|D| \ge 4 + |M|$, $|P| + |L| \le 6$, $|Q| + |M| \le 6$, $|P| \le |C| + 1$, $|Q| \le |D| + 1$, $(|A| = 6 \Rightarrow |C| = 6)$, $(|Q| = 6 \Rightarrow |D| = 6)$, and $d_G(x, C) \le 1$, $d_G(x, D) \le 1$ for all $x \in S := J \setminus (L \cup M)$.
+
+Count $|S|$:
+\[
+\displayfit{|S| \ge |J| - |L| - |M| = 25 - (|P| + |L|) - (|Q| + |M|) \ge 25 - 6 - 6 = 13 > 12 \ge m.}
+\]
+Check the two gap conditions of Lemma 4.5:
+\point{$\bullet$}If $m \le 11$, then $|S| \ge 13 \ge m + 2$; if $m = 12$, then $|P| = |Q| = 6$, which forces $A = P$ (since $A \ne P \Rightarrow |Q| \le 5$), so $|C| = |D| = 6$.
+\point{$\bullet$}If $m = 10$, then $|S| \ge 13 = m + 3$; if $m = 11$, then $(|P|, |Q|) = (6, 5)$, so $|L| = 0$ and $|C| \ge 5$, while if $|D| = 4$ then $|M| = 0$ (as $|D| \ge 4 + |M|$) and hence $|S| = |J| = 14 = m + 3$; if $m = 12$, $|C| = |D| = 6 \ge 5$.
+
+For $C$, let $L_C := S \setminus \mathrm{heavy}_B(A, J)$ ($|S| \le |L_C| + 6$, and $|\mathrm{miss}_R(C, x)| \le 2$ for all $x \in L_C$). Set $(H_C, d_C) := (L_C, 2)$ if $|C| = 6$ (then $|H_C| \ge 13 - 6 = 7 \ge 4$), and $(H_C, d_C) := (\mathrm{Good}_{B,G}(A, S), 1)$ if $|C| \in \{4, 5\}$ (each $x \in H_C$ misses $\le 1$ column of $C$). Construct $(H_D, L_D, d_D)$ analogously on $D$. By Lemma 3.4(4), $S \subseteq H_C \cup H_D$. Lemma 4.5 yields an immediate contradiction.
+
+\textbf{Branch 2: The $6 + 4$ Split ($|P| = 6$, $|Q| = 4$, $m = 10$, $|J| = 15$).}
+By Lemma 4.4(a), $d_G(x, A) \le d_G(x, P) \le 1$ for every $x \in J$. Set $Y := \mathrm{heavy}_B(A, J)$ ($|Y| \le 6$) and $W := J \setminus Y$ ($|W| \ge 9$), so $|\mathrm{miss}_R(A, x)| \le 2$ for all $x \in W$.
+
+\emph{Subcase 2a: $A = P$ or $|\mathrm{Good}_{B,G}(A, J)| \ge 4$.}
+We first show $\mathrm{Pool}(R, A, W, t)$ holds:
+\point{$\bullet$}If $A = P$ ($|A| = 6 = 2(2) + 2$), Lemma 4.3(b) with $H = W$ ($|W| \ge 9 \ge 4$) and $d = 2$ gives $4$- and $6$-edge $R$-paths between every distinct $x, y \in W$.
+\point{$\bullet$}If $|\mathrm{Good}_{B,G}(A, J)| \ge 4$ ($|A| \ge 5$), set $H := \mathrm{Good}_{B,G}(A, J) \subseteq W$. Every $u \in H$ has $|\mathrm{miss}_R(A, u)| \le 1$ while every $x \in W$ has $|\mathrm{miss}_R(A, x)| \le 2$, so $|\mathrm{slot}_R(A, x, u)| \ge 5 - 3 = 2$ and $|\mathrm{slot}_R(A, u, v)| \ge 5 - 2 = 3$ for all $u, v \in H$. Lemma 4.3(a) gives $4$- and $6$-edge $R$-paths between every distinct $x, y \in W$.
+
+In both cases $W$ is $R$-independent. For the required $(2t - 2)$-edge paths: when $t = 3$ we already have the $4$-edge path; when $t = 2$, $|A| \ge 5$ and $|\mathrm{miss}_R(A, x)| \le 2$ give $|\mathrm{slot}_R(A, x, y)| \ge 1$ (a $2$-edge path).
+
+Now set $d := 10 - |W| \ge 0$. Since $|W| + |Y| = 15$ and $|Y| \le 6$, we have $|Y| = 5 + d \in \{5, 6\}$ and $d \in \{0, 1\}$.
+\point{$\bullet$}If $|Y| = 6$ ($d = 1$): then $|Q| + |Y| = 10 = 3(3) + 1$, so Lemma 3.6 yields an $R$-independent $Z \subseteq Y$ with $|Z| \ge 10 - 6 - 1 = 3$ and $d_R(z, Q) \ge 3 = d + 2$ for all $z \in Z$, contradicting Lemma 3.5(c) ($|Z| \le d = 1$).
+\point{$\bullet$}If $|Y| = 5$ ($d = 0$, $|W| = 10 = \alpha(R)$): Lemma 3.5(c) on singletons $\{x\} \subseteq Y$ forces $d_R(x, Q) \le 1$, hence $d_G(x, Q) \ge 3$ for every $x \in Y$ (as $Q \cup Y$ is $B$-independent). Lemma 3.7(b) yields a contradiction.
+
+\emph{Subcase 2b: $A \ne P$ and $|\mathrm{Good}_{B,G}(A, J)| \le 3$.}
+Here $A = P \setminus \{s\}$ ($|A| = 5$), $Q \cup \{s\}$ is a $G$-clique of size $5$, and $B$ is complete between $A$ and $Q$. Apply Lemma 4.4(b) to the $5$-clique $Q \cup \{s\}$ in $G$, obtaining $D \subseteq Q \cup \{s\}$ and $L \subseteq J$ with $|D| \ge 4$, $|L| \le 1$, and $d_G(x, D) \le 1$ for all $x \in J \setminus L$. Define
+\[
+\displayfit{U := (J \setminus L) \setminus \mathrm{Good}_{B,G}(A, J), \qquad H := U \setminus \mathrm{heavy}_B(A, J).}
+\]
+Then $|U| \ge 15 - 1 - 3 = 11 > 10 = m$ and $|H| \ge |U| - |\mathrm{heavy}_B(A, J)| \ge 11 - 6 = 5 \ge 4$.
+\point{$\bullet$}For every $x \in U$: since $x \notin \mathrm{Good}_{B,G}(A, J)$, we have $d_B(x, A) \ge 1$. By Lemma 3.3(b) (since $B$ is complete between $A$ and $Q$ and $|A| = 5, |Q| = 4 \ge 3 \ge \ell$), $d_B(x, Q) = 0$. Therefore $|\mathrm{miss}_R(Q, x)| = d_G(x, Q) \le d_G(x, D) + |(Q \cup \{s\}) \setminus D| \le 1 + 1 = 2$.
+\point{$\bullet$}For every $x \in H$: since $x \notin \mathrm{heavy}_B(A, J)$ and $x \notin \mathrm{Good}_{B,G}(A, J)$, we have $d_B(x, A) \le 1$ and hence $d_G(x, A) \ge 1$. We claim $d_G(x, Q) = 0$: if $a \in N_G(x, A)$ and $v \in N_G(x, Q)$, pick $q \in Q \setminus \{v\}$ (as $|Q| = 4$). Since $Q \cup \{s\}$ is a $G$-clique, $sq \in E(G)$; taking a $3$-vertex $G$-path from $a$ to $s$ in the $6$-clique $P$, crossing via $sq$, taking a $3$-vertex $G$-path from $q$ to $v$ in the $4$-clique $Q$, and closing via $v - x - a$ produces a $C_7$ in $G$, contradiction. Thus $|\mathrm{miss}_R(Q, x)| = d_G(x, Q) = 0$ for every $x \in H$.
+
+On the $4$-element set $Q$, every $x, y \in U$ and $u, v \in H$ therefore satisfy $|\mathrm{slot}_R(Q, x, u)| \ge 4 - 2 = 2$, $|\mathrm{slot}_R(Q, v, y)| \ge 2$, and $|\mathrm{slot}_R(Q, u, v)| = 4 \ge 3$. By Lemma 4.3(a), $U$ is $R$-independent, contradicting $|U| \ge 11 > 10 = m \ge \alpha(R)$. This completes the proof of Theorem 1 for all $k \ge 3$. $\square$
+
+
+\section{\texorpdfstring{Proof of Theorem 2: Second-Moment $C_5$-Free Edge Ceilings}{Proof of Theorem 2: Second-Moment C5-Free Edge Ceilings}}
+
+\emph{Notation scope.} Sections 5 and 6 each analyze a single uncolored simple graph $G = (V, E)$; vertex-subset and count labels within each section are self-contained and independent of the $3$-coloring notation of Sections 3–4. Throughout Section 5, $G = (V, E)$ is a $C_5$-free graph on $n$ vertices with $\alpha(G) \le \kappa$.
+
+\subsection{Local Structure: Layers and Cliques}
+
+A pair $(S, T)$ of disjoint subsets of $V$ is a \textbf{$C_5$-layer} (or simply a \textbf{layer}) in $G$ if every $x \in S$ has at least one neighbor in $T$, and whenever $xy \in E(G[S])$, $u \in N(x, T)$, and $v \in N(y, T)$, we have $u = v$ (every edge within $S$ uses a unique common center in $T$). Note that $(N(v), \{v\})$ is always a layer, and any subset $S' \subseteq S$ of a layer $(S, T)$ is again a layer over $T$.
+
+\textbf{Lemma 5.1 (Layer Structure).} \emph{Let $(S, T)$ be a layer in a $C_5$-free graph $G$.}
+\point{1.}\emph{($P_4$-freeness.) Every $3$-edge walk $a - b - c - d$ in $G[S]$ with $a \ne c$ and $b \ne d$ satisfies $a = d$.}
+\point{2.}\emph{(Minimum degree $2$ forces disjoint triangles.) If $d(x, S) \ge 2$ for every $x \in S$, then every $a \in S$ has $d(a, S) = 2$ and its closed neighborhood in $S$ is a triangle.}
+\point{3.}\emph{(Edge bound.) $e^\to(S, S) \le 2|S|$.}
+\point{4.}\emph{(Greedy independent set.) If $W \subseteq V$ meets every triangle of $G[S]$ in at most one vertex, then there exists an independent set $I \subseteq S$ with $|S| \le 3|I|$ and $|S| + |S \cap W| \le 4|I|$.}
+\point{5.}\emph{(External degree bound.) If $\alpha(G[S]) \le \mu$ and $x \notin S \cup T$, then $d(x, S) \le 4\mu - |S|$.}
+
+\emph{Proof.} (1) Choose $v \in N(a, T)$. By the unique-center property along $a - b - c - d$, $v$ is adjacent to all of $a, b, c, d$. If $a \ne d$, then $a - b - c - d - v - a$ is a $C_5$.
+(2) Fix $a \in S$ and distinct $b, c \in N(a, S)$. Since $d(b, S) \ge 2$, pick $d \in N(b, S) \setminus \{a\}$; by (1) on $d - b - a - c$, $d = c$, so $bc \in E$. For any $z \in N(a, S) \setminus \{b\}$, (1) on $z - a - b - c$ forces $z = c$. Thus $N(a, S) = \{b, c\}$ and $\{a, b, c\}$ is a triangle.
+(3) Strong induction on $|S|$: if some $x \in S$ has $d(x, S) \le 1$, deleting $x$ drops $e^\to(S, S)$ by at most $2$ and $|S|$ by $1$; otherwise by (2) every vertex has $d(x, S) = 2$ and $e^\to(S, S) = 2|S|$.
+(4) Strong induction on $|S|$ (trivial for $S = \emptyset$): if some $x \in S$ has $d(x, S) \le 1$, set $D := \{x\} \cup N(x, S)$, so $|D| \le 2$ and $|D| + |D \cap W| \le 4$; otherwise pick any $x \in S$, and by (2) its closed neighborhood $D := \{x\} \cup N(x, S)$ is a triangle of size $3$ with $|D \cap W| \le 1$, so again $|D| \le 3$ and $|D| + |D \cap W| \le 4$. Applying induction to $S \setminus D$ gives $I' \subseteq S \setminus D$, and $I := I' \cup \{x\}$ is independent and satisfies both bounds.
+(5) Apply (4) with $W := N(x, S)$. No triangle $\{a, b, c\}$ in $G[S]$ can have $a, b \in W$: choosing $v \in N(a, T)$ gives $vc \in E$ by the unique-center property, so $x - a - v - c - b - x$ is a $C_5$. Hence $|S| + d(x, S) \le 4|I| \le 4\mu$. $\square$
+
+\textbf{Lemma 5.2 (Clique and $\alpha \le 2$ Bounds in $C_5$-Free Graphs).} \emph{Let $G$ be $C_5$-free and $S \subseteq V$.}
+\point{1.}\emph{If $K \subseteq V$ is a clique with $|K| \ge 4$ and $a \notin K$, then $d(a, K) \le 1$.}
+\point{2.}\emph{Every clique $K$ in $G$ satisfies $|K| \le 4$.}
+\point{3.}\emph{If $\alpha(G[S]) = 0$, then $|S| = 0$; if $\alpha(G[S]) \le 1$, then $|S| \le 4$; if $\alpha(G[S]) \le 2$, then $|S| \le 8$.}
+
+\emph{Proof.} (1) If $a \notin K$ had two neighbors $x, y \in K$, pick distinct $z, w \in K \setminus \{x, y\}$; then $a - x - z - w - y - a$ is a $C_5$.
+(2) Deleting a vertex $x$ from a clique $K$ of size $\ge 5$ would leave $d(x, K \setminus \{x\}) \ge 4 > 1$, contradicting (1).
+(3) The cases $\alpha = 0$ and $\alpha \le 1$ (which forces $S$ to be a clique) follow immediately from (2). Suppose $\alpha(G[S]) \le 2$.
+\point{$\bullet$}If $S$ contains a $4$-clique $D$, then $S \setminus D$ must be a clique: if $x, y \in S \setminus D$ were non-adjacent, (1) implies $|N(x, D) \cup N(y, D)| \le 2 < 4$, leaving $z \in D$ forming an independent triple $\{x, y, z\}$. By (2), $|S \setminus D| \le 4$, so $|S| \le 8$.
+\point{$\bullet$}If $S$ is $K_4$-free and nonempty, pick $x \in S$, set $N := N(x, S)$ and $S' := S \setminus (\{x\} \cup N)$. Then $\alpha(G[S']) \le 1$, so $S'$ is a clique; by $K_4$-freeness, $|S'| \le 3$. Meanwhile $(N, \{x\})$ is a layer and $G[N]$ is triangle-free (else together with $x$ it forms a $K_4$). Applying Lemma 5.1(4) with $W = N$ yields an independent set $I \subseteq N$ with $2|N| = |N| + |N \cap N| \le 4|I| \le 8$, so $|N| \le 4$, giving $|S| = 1 + |N| + |S'| \le 8$. $\square$
+
+\subsection{Neighborhood Cut, Row-Type Lemma, and Second-Moment Averaging}
+
+For disjoint subsets $A, U \subseteq V$, define the \textbf{cut} of $U$ relative to $A$ as the partition $U = U_{\ge 2} \sqcup U_1 \sqcup U_0$ where
+\[
+\displayfit{U_{\ge 2} := \{u \in U : d(u, A) \ge 2\}, \qquad U_1 := \{u \in U : d(u, A) = 1\}, \qquad U_0 := \{u \in U : d(u, A) = 0\}.}
+\]
+
+\textbf{Lemma 5.3 (Cut Layer and Isolation).} \emph{Suppose every two distinct $a, b \in A$ have a common neighbor $z \notin U$. Then:}
+\point{1.}\emph{$(U_{\ge 2} \cup U_1, A)$ is a layer in $G$;}
+\point{2.}\emph{no vertex of $U_{\ge 2}$ is adjacent to any vertex of $U_{\ge 2} \cup U_1$;}
+\point{3.}\emph{if $\alpha(G[U_{\ge 2} \cup U_1]) \le \mu$, then $3|U_{\ge 2}| + |U_1| \le 3\mu$ and $\alpha(G[U_1]) \le \mu - |U_{\ge 2}|$.}
+
+\emph{Proof.} (1) Every $x \in U_{\ge 2} \cup U_1$ has a neighbor in $A$. If $xy \in E(G[U_{\ge 2} \cup U_1])$ with $a \in N(x, A)$, $b \in N(y, A)$, and $a \ne b$, pick their common neighbor $z \notin U$; then $x - y - b - z - a - x$ is a $C_5$.
+(2) If $x \in U_{\ge 2}$ and $y \in U_{\ge 2} \cup U_1$ were adjacent, choose $a \in N(y, A)$ and $b \in N(x, A) \setminus \{a\}$ (since $d(x, A) \ge 2$), contradicting the unique-center property of $(U_{\ge 2} \cup U_1, A)$.
+(3) By (2), $U_{\ge 2}$ is independent with no edges to $U_1$, so $\alpha(G[U_1]) \le \mu - |U_{\ge 2}|$. Applying Lemma 5.1(4) (with $W = \emptyset$) to the layer $(U_1, A)$ yields an independent $I \subseteq U_1$ with $|U_1| \le 3|I| \le 3(\mu - |U_{\ge 2}|)$. $\square$
+
+Now fix any vertex $v \in V$ of degree $d = d(v)$ in a $C_5$-free graph $G$ on $n$ vertices with $\alpha(G) \le \kappa$ ($\kappa \ge 1$). Set $A := N(v)$ ($|A| = d$) and $U := V \setminus (\{v\} \cup A)$, so $\alpha(G[U]) \le \kappa - 1$. Partition $A = A_0 \sqcup A_+$ where $A_0 := \{a \in A : d(a, A) = 0\}$ and $A_+ := A \setminus A_0$, and take the cut $U = U_{\ge 2} \sqcup U_1 \sqcup U_0$ relative to $A$. Write
+\[
+\displayfit{r := |A_0|, \quad i := e^\to(A, A) = e^\to(A_+, A_+), \quad b := |U_{\ge 2}|, \quad f := |U_1|, \quad c := |U_0|, \quad x := e^\to(U_{\ge 2}, A).}
+\]
+
+\textbf{Lemma 5.4 (Row-Type Dichotomy).} \emph{For every $u \in U_{\ge 2}$, either $N(u, A) \subseteq A_0$, or else $d(u, A) = 2$ and $|A_+| \notin \{0, 3\}$.}
+
+\emph{Proof.} Suppose $u \in U_{\ge 2}$ has a neighbor $a \in A_+$. Since $a \in A_+$, $a$ has a neighbor $a' \in A_+$. We claim $N(u, A) = \{a, a'\}$: if $u$ had a neighbor $w \in A \setminus \{a, a'\}$, then $u - a - a' - v - w - u$ would be a $C_5$. Since $d(u, A) \ge 2$, equality holds: $N(u, A) = \{a, a'\} \subseteq A_+$ and $d(u, A) = 2$. Clearly $|A_+| \ge 2 > 0$. If $|A_+| = 3$, let $\{w\} := A_+ \setminus \{a, a'\}$; because every vertex of $A_+$ has a neighbor in $A_+$, $w$ is adjacent to some $z \in \{a, a'\} = N(u, A)$, and the same argument applied to $(z, w)$ forces $N(u, A) = \{z, w\}$, contradicting $w \notin N(u, A)$. $\square$
+
+Applying Lemma 5.1(4) to the layer $(A_+, \{v\})$ yields an independent set $I_+ \subseteq A_+$ with $|A_+| \le 3|I_+|$. Then $A_0 \cup I_+ \subseteq A$ is independent, so $r + |I_+| \le \kappa$; set $p := \kappa - (r + |I_+|) \ge 0$. Since $U_0$ has no edges to $A$, $\alpha(G[U_0]) \le p$. Collecting Lemma 5.1(3), Lemma 5.2(3), Lemma 5.3(3), and Lemma 5.4 gives the \textbf{local counting system} $\mathsf{Counts}(n, \kappa; d, r, i, b, f, c, p, x)$:
+\[
+\displayfit{\begin{aligned}
+&(1)\; d + b + f + c + 1 = n, && (6)\; 2r + d + 3p \le 3\kappa, \\
+&(2)\; r \le d, && (7)\; 3b + f + 3 \le 3\kappa, \\
+&(3)\; i \le 2(d - r), && (8)\; p = 0 \Rightarrow c = 0, \\
+&(4)\; d \le r + 2 \Rightarrow i \le d - r, && (9)\; p = 1 \Rightarrow c \le 4, \\
+&(5)\; x \le b\max(2, r), && (10)\; p = 2 \Rightarrow c \le 8.
+\end{aligned}}
+\]
+(Check (4): if $|A_+| = d - r \le 2$, then $i = e^\to(A_+, A_+) \le |A_+|(|A_+| - 1) \le |A_+|$; check (6): $2r + d + 3p = 3r + |A_+| + 3(\kappa - r - |I_+|) = 3\kappa + |A_+| - 3|I_+| \le 3\kappa$.)
+
+Furthermore, decomposing $S(v) := \sum_{a \in N(v)} d(a) = e^\to(A, V)$ and $2e(G) = e^\to(V, V)$ across $V = \{v\} \sqcup A \sqcup U$ yields the exact identities
+\[
+S(v) = d + i + x + f, \qquad 2e(G) = 2d + i + 2x + 2f + e^\to(U, U). \tag{5.1}
+\]
+Because $\sum_{v \in V} S(v) = \sum_{v \in V} \sum_{a \in N(v)} d(a) = \sum_{a \in V} d(a)^2$, any constants $L, M \ge 0$ such that
+\[
+L\, d(v) + S(v) \le d(v)^2 + M \qquad \text{for every } v \in V \tag{5.2}
+\]
+yield upon summation over $v \in V$ (canceling $\sum_v d(v)^2$):
+\[
+2L\, e(G) = L \sum_{v \in V} d(v) \le n M \quad \Longrightarrow \quad e(G) \le \left\lfloor \frac{n M}{2L} \right\rfloor. \tag{5.3}
+\]
+
+\subsection{\texorpdfstring{Proof of Theorem 2(a) ($k \ge 4$, $n = 8k+1$, $\kappa = 3k$)}{Proof of Theorem 2(a) (k ≥ 4, n = 8k+1, κ = 3k)}}
+
+\textbf{Lemma 5.5 (Coarse Bound).} \emph{Any tuple satisfying $\mathsf{Counts}(n, \kappa; d, r, i, b, f, c, p, x)$ obeys}
+\[
+\displayfit{d + i + x + f + 3r \le 3d + \max\bigl(3(\kappa - 1) + r,\; \kappa r\bigr).}
+\]
+
+\emph{Proof.} Since $i \le 2(d - r)$, we have $d + i + 3r \le 3d + r$, so it suffices to show $x + f + r \le \max(3(\kappa - 1) + r, \kappa r)$. If $r \le 3$, then $\max(2, r) \le 3$, so $x \le 3b$ and hence $x + f + r \le 3b + f + r \le 3(\kappa - 1) + r$. If $r \ge 4$, then $x \le br$, and by (7) we have $b \le \kappa - 1$ and $f \le 3(\kappa - 1 - b) \le r(\kappa - 1 - b)$, so $x + f + r \le br + r(\kappa - 1 - b) + r = \kappa r$. $\square$
+
+\textbf{Proof of Theorem 2(a).} Set $L := 6k - 3$ and $M := 18k(k - 1) + 4\max(5 - k, 0)$ ($k \ge 4$). By (5.1) and (5.3), it suffices to prove for every tuple satisfying $\mathsf{Counts}(8k+1, 3k; d, r, i, b, f, c, p, x)$ that
+\[
+\displayfit{\mathrm{LHS} := (6k - 3)d + (d + i + x + f) \le d^2 + 18k(k - 1) + 4\max(5 - k, 0).}
+\]
+By Lemma 5.5 and the square $6kd \le d^2 + 9k^2$,
+\[
+\displayfit{\mathrm{LHS} \le 6kd + \max\bigl(9k - 3 - 2r,\; (3k - 3)r\bigr) \le d^2 + 9k^2 + \max\bigl(9k - 3 - 2r,\; (3k - 3)r\bigr).}
+\]
+We examine four exhaustive cases:
+\point{$\bullet$}\emph{Case 1: $9k - 3 - 2r \ge (3k - 3)r$.} Then $\mathrm{LHS} - d^2 \le 9k^2 + 9k - 3$. Since $k \ge 4$,
+\[
+\displayfit{18k(k - 1) - (9k^2 + 9k - 3) = 9k(k - 3) + 3 \ge 39 > 0.}
+\]
+\point{$\bullet$}\emph{Case 2: $(3k - 3)r > 9k - 3 - 2r$ and $r \le 3k - 4$.} Then $\mathrm{LHS} - d^2 \le 9k^2 + (3k - 3)(3k - 4) = 18k^2 - 21k + 12$, and
+\[
+\displayfit{18k(k - 1) - (18k^2 - 21k + 12) = 3k - 12 \ge 0 \qquad (k \ge 4).}
+\]
+\point{$\bullet$}\emph{Case 3: $r \ge 3k - 3$ and $d \le 3k - 3$.} Since $r \le d$, this forces $d = r = 3k - 3$. At $r = 3k - 3$, we have $(3k - 3)r = (3k - 3)^2$ while $9k - 3 - 2r = 3k + 3$, and $(3k - 3)^2 - (3k + 3) = 9k^2 - 21k + 6 = 3(3k - 1)(k - 2) > 0$ for all $k \ge 4$, so Lemma 5.5 selects the $(3k - 3)r$ branch. Applying Lemma 5.5 directly without replacing $6kd$ by $d^2 + 9k^2$ gives
+\[
+\displayfit{\mathrm{LHS} \le 6k(3k - 3) + (3k - 3)(3k - 3) = (9k - 3)(3k - 3) = (3k - 3)^2 + 18k(k - 1) = d^2 + 18k(k - 1).}
+\]
+\point{$\bullet$}\emph{Case 4: $r \ge 3k - 3$ and $d \ge 3k - 2$.} By (6), $3p \le 9k - 2r - d \le 9k - 2(3k - 3) - (3k - 2) = 8$, so $p \le 2$. By (8)–(10), $c \le 4p$. Substituting $d \le 9k - 2r - 3p$ (from (6)), $f \le 9k - 3 - 3b$ (from (7)), and $c \le 4p$ into (1) gives
+\[
+\displayfit{8k = d + b + f + c \le (9k - 2r - 3p) + b + (9k - 3 - 3b) + 4p = 18k - 3 - 2(b + r) + p,}
+\]
+so $2(b + r) \le 10k - 3 + p \le 10k - 1$; by parity, \textbf{$b + r \le 5k - 1$}. Because $r \ge 3k - 3 \ge 9$, we have $x \le br$ and $0 \le b + r - 5 \le 5k - 6$. Using $i \le 2(d - r)$, $f \le 9k - 3 - 3b$, and $6kd \le d^2 + 9k^2$, we obtain
+\[
+\displayfit{\mathrm{LHS} - d^2 \le 9k^2 + 9k - 3 + br - 3b - 2r.}
+\]
+Completing the square yields the exact identity
+\[
+\displayfit{4(br - 3b - 2r) = (b + r - 5)^2 - (b - r + 1)^2 - 24 \le (5k - 6)^2 - 24 = 25k^2 - 60k + 12.}
+\]
+Therefore
+\[
+\displayfit{4(\mathrm{LHS} - d^2) \le 4(9k^2 + 9k - 3) + (25k^2 - 60k + 12) = 61k^2 - 24k,}
+\]
+whereas $4M = 72k^2 - 72k + 16\max(5 - k, 0)$, and their difference is
+\[
+\displayfit{4M - (61k^2 - 24k) = 11k^2 - 48k + 16\max(5 - k, 0) = \begin{cases} 0 & \text{if } k = 4, \\ k(11k - 48) \ge 35 & \text{if } k \ge 5. \end{cases}}
+\]
+
+Thus (5.2) holds at every vertex $v \in V$. By (5.3),
+\[
+\displayfit{e(G) \le \left\lfloor \frac{(8k + 1)\bigl(18k(k - 1) + 4\max(5 - k, 0)\bigr)}{2(6k - 3)} \right\rfloor = \left\lfloor \frac{(8k + 1)\bigl(9k(k - 1) + 2\max(5 - k, 0)\bigr)}{6k - 3} \right\rfloor.}
+\]
+Evaluating at $k = 4$ gives $\lfloor 33 \cdot 110 / 21 \rfloor = \lfloor 3630 / 21 \rfloor = 172$; at $k = 5$, $\lfloor 41 \cdot 180 / 27 \rfloor = \lfloor 820 / 3 \rfloor = 273$. $\square$
+
+\subsection{\texorpdfstring{Proof of Theorem 2(b) ($n = 25$, $\kappa = 9 \Rightarrow e(G) \le 91$)}{Proof of Theorem 2(b) (n = 25, κ = 9 ⇒ e(G) ≤ 91)}}
+
+Test (5.2) with $L = 14$ and $M = 103$. If every vertex $v \in V$ satisfies $14\, d(v) + S(v) \le d(v)^2 + 103$, then (5.3) yields $e(G) \le \lfloor 25 \cdot 103 / 28 \rfloor = \lfloor 2575 / 28 \rfloor = 91$.
+
+Assume therefore that some vertex $v \in V$ violates this bound, so its local tuple $(d, r, i, b, f, c, p, x)$ satisfies $\mathsf{Counts}(25, 9; d, r, i, b, f, c, p, x)$ and
+\[
+14 d + (d + i + x + f) \ge d^2 + 104 \quad \Longleftrightarrow \quad 15d - d^2 + i + x + f \ge 104. \tag{$\mathsf{High}$}
+\]
+We prove directly from (5.1) that $2e(G) = \alpha_0 + e^\to(U, U) \le 182$, where $\alpha_0 := 2d + i + 2x + 2f$.
+
+\textbf{Step 1: $6 \le r \le 9$.} By (2) and (6), $3r \le 2r + d \le 27$, so $r \le 9$. By Lemma 5.5 ($\kappa = 9$) and the integer inequality $17d - d^2 = 72 - (d - 8)(d - 9) \le 72$,
+\[
+\displayfit{104 \le 14d + (d + i + x + f) - d^2 \le (17d - d^2) + \max(24 - 2r, 6r) \le 72 + \max(24 - 2r, 6r),}
+\]
+forcing $\max(24 - 2r, 6r) \ge 32$ and hence $6r \ge 32$, i.e., $r \ge 6$.
+
+\textbf{Step 2: Pairwise neighborhood overlap in $U_{\ge 2}$ and classification of ($\mathsf{High}$) tuples.}
+Suppose first that two distinct vertices $u_1, u_2 \in U_{\ge 2}$ have disjoint neighborhoods in $A$. Because $r \ge 6 \ge 2$, Lemma 5.4 shows every $u \in U_{\ge 2}$ has either $N(u, A) \subseteq A_0$ (size $\le r$) or $d(u, A) = 2$ (which requires $|A_+| = d - r \notin \{0, 3\}$). If both $N(u_1, A), N(u_2, A) \subseteq A_0$, then $d(u_1, A) + d(u_2, A) \le r$ and $x \le (b - 1)r$; otherwise at least one has degree $2$, so $d - r \notin \{0, 3\}$ and $x \le (b - 1)r + 2$. Thus non-overlap forces the loss condition
+\[
+x \le (b - 1)r + 2, \qquad \text{and } x \le (b - 1)r \text{ whenever } d \in \{r, r + 3\}. \tag{$\mathsf{Loss}$}
+\]
+Combining ($\mathsf{Loss}$) with $f \le 24 - 3b$ (from (7)) immediately yields
+\[
+\displayfit{x + f \le (b - 1)r + 2 + (24 - 3b) = (r - 3)b + 26 - r,}
+\]
+and when $d \in \{r, r + 3\}$,
+\[
+\displayfit{x + f \le (b - 1)r + (24 - 3b) = (r - 3)b + 24 - r.}
+\]
+In particular, the right-hand side evaluates to $5b + 16$ for $(r = 8, d = 8)$; $4b + 19$ for $(r = 7, d \in \{8, 9\})$; $4b + 17$ for $(r = 7, d \in \{7, 10\})$; $3b + 20$ for $(r = 6, d = 8)$; and $3b + 18$ for $(r = 6, d = 9)$.
+
+We now analyze $r \in \{9, 8, 7, 6\}$ using $d + b + f + c = 24$, $3b + f \le 24$ (hence $b \le 8$ and $2b \le d + c$), $2r + d + 3p \le 27$, and $x + f \le rb + (24 - 3b) = (r - 3)b + 24$ (as well as $x + f \le (r - 1)b + 24 - d - c$), simultaneously ruling out ($\mathsf{Loss}$) and classifying all ($\mathsf{High}$) tuples:
+
+\point{$\bullet$}\emph{$r = 9$:} $2(9) + d + 3p \le 27$ and $d \ge 9$ force $d = 9$, $p = 0$, $c = 0$, $i = 0$, and $2b \le 9 \Rightarrow b \le 4$. Thus $15(9) - 81 + x + f \le 54 + 8(4) + 15 = 101 < 104$, impossible.
+\point{$\bullet$}\emph{$r = 8$:} $d + 3p \le 11$ ($d \ge 8$), so $p \in \{0, 1\}$.
+\point{$\bullet$}If $p = 0$ ($c = 0$, $8 \le d \le 11$): $2b \le d$, $i \le 2(d - 8)$, and $x + f \le 7b + 24 - d$, so $15d - d^2 + i + x + f \le 16d - d^2 + 7\lfloor d/2 \rfloor + 8$, which equals $100, 99, 103, 98 < 104$ for $d = 8, 9, 10, 11$.
+\point{$\bullet$}If $p = 1$ ($c \le 4$): forces $d = 8$, $i = 0$, $2b \le 8 + c \le 12 \Rightarrow b \le 6$, and ($\mathsf{High}$) requires $x + f \ge 48$. Under ($\mathsf{Loss}$), $d = r$ gives $x + f \le 5b + 16 \le 46 < 48$, contradiction. Without ($\mathsf{Loss}$), $5b + 24 \ge 48 \Rightarrow b \in \{5, 6\}$:
+\point{$\bullet$}$b = 5$: $40 + f \ge 48$ and $f \le 9$ give $f \in \{8, 9\}$, $c = 11 - f \in \{2, 3\}$, and $\alpha_0 \le 16 + 80 + 18 = 114$.
+\point{$\bullet$}$b = 6$: $f \le 6$ and $c = 10 - f \le 4$ force $f = 6, c = 4$, and $\alpha_0 \le 16 + 96 + 12 = 124$.
+\point{$\bullet$}\emph{$r = 7$:} $d + 3p \le 13$ ($d \ge 7$), so $p \in \{0, 1, 2\}$.
+\point{$\bullet$}If $p = 0$ ($c = 0$): $2b \le d$, $i \le 2(d - 7)$, and $x + f \le 6b + 24 - d$, giving $15d - d^2 + i + x + f \le 19d - d^2 + 10 = 100 - (d - 9)(d - 10) \le 100 < 104$.
+\point{$\bullet$}If $p = 1$ ($c \le 4$, $7 \le d \le 10$): $2b \le d + 4$.
+\point{$\bullet$}$d = 7$: $b \le 5$, $i = 0 \Rightarrow 56 + 4(5) + 24 = 100 < 104$.
+\point{$\bullet$}$d = 8$: $b \le 6$, $i \le 1$. Under ($\mathsf{Loss}$): $56 + 1 + (4(6) + 19) = 100 < 104$. Without ($\mathsf{Loss}$): $57 + 4b + 24 \ge 104 \Rightarrow b = 6$, and $c = 10 - f \le 4 \Rightarrow f = 6, c = 4$, $\alpha_0 \le 16 + 1 + 84 + 12 = 113$.
+\point{$\bullet$}$d = 9$: $b \le 6$, $i \le 2$. Under ($\mathsf{Loss}$): $54 + 2 + (4(6) + 19) = 99 < 104$. Without ($\mathsf{Loss}$): $56 + 4b + 24 \ge 104 \Rightarrow b = 6$, $56 + 42 + f \ge 104 \Rightarrow f = 6, c = 3$, $\alpha_0 \le 18 + 2 + 84 + 12 = 116$.
+\point{$\bullet$}$d = 10$: $b \le 7$, $i \le 6$. Under ($\mathsf{Loss}$, $d = r + 3$): $50 + 6 + (4(7) + 17) = 101 < 104$. Without ($\mathsf{Loss}$): $56 + 4b + 24 \ge 104 \Rightarrow b \in \{6, 7\}$. For $b = 6$: $56 + 42 + f \ge 104 \Rightarrow f = 6, c = 2$, $\alpha_0 \le 20 + 6 + 84 + 12 = 122$. For $b = 7$: $f \le 3$ and $c = 7 - f \le 4$ force $f = 3, c = 4$, $\alpha_0 \le 20 + 6 + 98 + 6 = 130$.
+\point{$\bullet$}If $p = 2$ ($c \le 8$): forces $d = 7$, $i = 0$, $2b \le 15 \Rightarrow b \le 7$, and ($\mathsf{High}$) requires $x + f \ge 48$. Under ($\mathsf{Loss}$, $d = r$): $x + f \le 4b + 17 \le 45 < 48$. Without ($\mathsf{Loss}$): $4b + 24 \ge 48 \Rightarrow b \in \{6, 7\}$. For $b = 6$: $42 + f \ge 48 \Rightarrow f = 6, c = 5$, $\alpha_0 \le 14 + 84 + 12 = 110$. For $b = 7$: $f + c = 10$, $f \le 3$, and $\alpha_0 \le 14 + 98 + 6 = 118$.
+\point{$\bullet$}\emph{$r = 6$:} $d + 3p \le 15$ ($d \ge 6$), so $p \in \{0, 1, 2, 3\}$.
+\point{$\bullet$}If $p = 3$: forces $d = 6$, $i = 0$, giving $54 + 3(8) + 24 = 102 < 104$.
+\point{$\bullet$}If $p = 0$ ($c = 0$): $2b \le d$, $i \le 2(d - 6)$, $x + f \le 5b + 24 - d$, so $2(15d - d^2 + i + x + f) \le 37d - 2d^2 + 24 = 204 - d - 2(d - 9)(d - 10) \le 198 < 208$.
+\point{$\bullet$}If $p = 1$ ($c \le 4$, $6 \le d \le 12$): $b \le \lfloor (d + 4)/2 \rfloor$, $i \le d - 6$ for $d \le 8$ and $i \le 2(d - 6)$ for $d \ge 9$, so $15d - d^2 + i + 3b + 24$ is bounded for $d = 6, \dots, 12$ by $93, 96, 100, 102, 103, 99, 96$—all $< 104$.
+\point{$\bullet$}If $p = 2$ ($c \le 8$, $6 \le d \le 9$):
+\point{$\bullet$}$d = 6$: $i = 0 \Rightarrow 54 + 3(8) + 24 = 102 < 104$.
+\point{$\bullet$}$d = 7$: $b \le 7$, $i \le 1 \Rightarrow 56 + 1 + 3(7) + 24 = 102 < 104$.
+\point{$\bullet$}$d = 8$: $i \le 2$. Under ($\mathsf{Loss}$): $56 + 2 + (3(8) + 20) = 102 < 104$. Without ($\mathsf{Loss}$): $58 + 3b + 24 \ge 104 \Rightarrow b = 8$, $f = 0$, $c = 8$.
+\point{$\bullet$}$d = 9$: $i \le 6$. Under ($\mathsf{Loss}$, $d = r + 3$): $54 + 6 + (3(8) + 18) = 102 < 104$. Without ($\mathsf{Loss}$): $60 + 3b + 24 \ge 104 \Rightarrow b \in \{7, 8\}$. For $b = 8$: $f = 0, c = 7$. For $b = 7$: $60 + 42 + f \ge 104$ and $f \le 3$ give $(f, c) = (3, 5)$ with $\alpha_0 \le 18 + 6 + 84 + 6 = 114$, or $(f, c) = (2, 6)$ with $\alpha_0 \le 18 + 6 + 84 + 4 = 112$.
+
+Thus ($\mathsf{Loss}$) is impossible—so \textbf{every two distinct vertices of $U_{\ge 2}$ share a common neighbor in $A$}—and every ($\mathsf{High}$) tuple falls into one of eight classes:
+\point{1.}$b = 5$, $f \in \{8, 9\}$, $c \le 3$, $p \le 1$, $\alpha_0 \le 114$;
+\point{2.}$b = 6$, $f = 6$, $c \le 4$, $p \le 1$, $\alpha_0 \le 124$;
+\point{3.}$b = 6$, $f = 6$, $c = 5$, $p \le 2$, $\alpha_0 \le 110$;
+\point{4.}$b = 7$, $f = 3$, $c = 4$, $p \le 1$, $\alpha_0 \le 130$;
+\point{5.}$b = 7$, $f = 3$, $c = 5$, $p \le 2$, $\alpha_0 \le 114$;
+\point{6.}$b = 7$, $f = 2$, $c = 6$, $p \le 2$, $\alpha_0 \le 112$;
+\point{7.}$b = 7$, $f + c = 10$, $p \le 2$, $\alpha_0 \le 118$;
+\point{8.}$b = 8$, $c \ge 7$, $p \le 2$.
+
+\textbf{Step 3: Second cut centered at $U_{\ge 2}$ and verification of $\alpha_0 + e^\to(U, U) \le 182$.}
+Take the cut of $U_1 \cup U_0$ relative to $U_{\ge 2}$: partition $U_1 \cup U_0 = W_2 \sqcup W_1 \sqcup W_0$ where $W_2 := \{u \in U_1 \cup U_0 : d(u, U_{\ge 2}) \ge 2\}$, $W_1 := \{u \in U_1 \cup U_0 : d(u, U_{\ge 2}) = 1\}$, and $W_0 := \{u \in U_1 \cup U_0 : d(u, U_{\ge 2}) = 0\}$, and set $w_2 := |W_2|$, $w_1 := |W_1|$, $w_0 := |W_0|$. Then:
+\point{$\bullet$}$w_0 + w_2 + w_1 = f + c$.
+\point{$\bullet$}Because every two distinct vertices of $U_{\ge 2}$ share a neighbor in $A$ (disjoint from $U_1 \cup U_0$), Lemma 5.3(1) says $(W_2 \cup W_1, U_{\ge 2})$ is a layer.
+\point{$\bullet$}By Lemma 5.3(2) applied to $(U_{\ge 2} \cup U_1, A)$, $U_{\ge 2}$ is independent and has no edges to $U_1$. Hence $W_2 \cup W_1 \subseteq U_0$. Since $\alpha(G[U_0]) \le p$, Lemma 5.3(3) yields
+\[
+3w_2 + w_1 \le 3p. \tag{5.4}
+\]
+\point{$\bullet$}Because $U_{\ge 2}$ is independent and has no edges to $W_0$ and $\alpha(G[U]) \le 8$, we have $\alpha(G[W_0]) \le 8 - b$. By Lemma 5.2(3), $b = 8 \Rightarrow w_0 = 0$, $b = 7 \Rightarrow w_0 \le 4$, and $b = 6 \Rightarrow w_0 \le 8$.
+\point{$\bullet$}Set $m_U := e^\to(U, U)$. Since $U_{\ge 2}$ is independent, $m_U = 2e^\to(U_1 \cup U_0, U_{\ge 2}) + e^\to(U_1 \cup U_0, U_1 \cup U_0) \le 2(w_2 b + w_1) + e^\to(U_1 \cup U_0, U_1 \cup U_0)$. We bound $e^\to(U_1 \cup U_0, U_1 \cup U_0)$ in two ways:
+\point{$\bullet$}\textbf{Bound (A):} Splitting along $U_1 \sqcup U_0$, we have $e^\to(U_1, U_1) \le 2f$ (Lemma 5.1(3) on $(U_1, A)$), $e^\to(U_0, U_1) \le c\bigl(4(8 - b) - f\bigr)$ (Lemma 5.1(5) on $(U_1, A)$ using $\alpha(G[U_1]) \le 8 - b$), and $e^\to(U_0, U_0) \le c(c - 1)$. Hence
+\[
+m_U \le 2\bigl(w_2 b + w_1 + f + c(4(8 - b) - f)\bigr) + c(c - 1). \tag{A}
+\]
+\point{$\bullet$}\textbf{Bound (B) (when $b = 7$ and $w_0 = 4$):} Here $\alpha(G[W_0]) \le 1$ and $|W_0| = 4$, so $W_0$ is a $4$-clique. Splitting instead along $(W_2 \cup W_1) \sqcup W_0$, we have $e^\to(W_2 \cup W_1, W_2 \cup W_1) \le 2(w_2 + w_1)$ (Lemma 5.1(3) on $(W_2 \cup W_1, U_{\ge 2})$), $e^\to(W_2 \cup W_1, W_0) \le w_2 + w_1$ (Lemma 5.2(1)), and $e^\to(W_0, W_0) \le 12$. Hence
+\[
+m_U \le 2(7w_2 + w_1) + 4(w_2 + w_1) + 12. \tag{B}
+\]
+
+We now check $\alpha_0 + m_U \le 182$ across all eight classes:
+\point{1.}\emph{$b = 5, f \in \{8, 9\}, c \le 3, p \le 1, \alpha_0 \le 114$:} By (5.4), $3w_2 + w_1 \le 3 \Rightarrow 5w_2 + w_1 \le 5$. By (A), for $f = 8$, $m_U \le 2(5 + 8 + 4c) + c(c-1) \le 56$ ($\alpha_0 + m_U \le 170$); for $f = 9$, $m_U \le 2(5 + 9 + 3c) + c(c-1) \le 52$ ($\alpha_0 + m_U \le 166$).
+\point{2.}\emph{$b = 6, f = 6, c \le 4, p \le 1, \alpha_0 \le 124$:} $3w_2 + w_1 \le 3 \Rightarrow 6w_2 + w_1 \le 6$. By (A), $m_U \le 2(6 + 6 + 2c) + c(c-1) \le 52$, giving $\alpha_0 + m_U \le 176$.
+\point{3.}\emph{$b = 6, f = 6, c = 5, p \le 2, \alpha_0 \le 110$:} Here $w_0 \le 8$ and $w_0 + w_2 + w_1 = 11 \Rightarrow w_2 + w_1 \ge 3$. Together with $3w_2 + w_1 \le 6$, this rules out $w_2 = 2$ (which gives $w_2 + w_1 = 2$), forcing $w_2 \le 1$ and hence $6w_2 + w_1 \le 9$. By (A), $m_U \le 2(9 + 6 + 10) + 20 = 70$, giving $\alpha_0 + m_U \le 180$.
+\point{4.}\emph{$b = 7, f = 3, c = 4, p \le 1, \alpha_0 \le 130$:} Here $w_0 \le 4$ and $w_0 + w_2 + w_1 = 7 \Rightarrow w_2 + w_1 \ge 3$; with $3w_2 + w_1 \le 3$, this forces $w_2 = 0, w_1 = 3$. By (A), $m_U \le 2(3 + 3 + 4) + 12 = 32$, giving $\alpha_0 + m_U \le 162$.
+\point{5.}\emph{$b = 7, f = 3, c = 5, p \le 2, \alpha_0 \le 114$:} $w_0 \le 4$ and $w_0 + w_2 + w_1 = 8 \Rightarrow w_2 + w_1 \ge 4$, so $3w_2 + w_1 \le 6$ forces $w_2 \le 1$ and $7w_2 + w_1 \le 10$. By (A), $m_U \le 2(10 + 3 + 5) + 20 = 56$, giving $\alpha_0 + m_U \le 170$.
+\point{6.}\emph{$b = 7, f = 2, c = 6, p \le 2, \alpha_0 \le 112$:} $w_0 \le 4$ and $w_0 + w_2 + w_1 = 8 \Rightarrow w_2 + w_1 \ge 4$, so $3w_2 + w_1 \le 6$ forces $w_2 \in \{0, 1\}$. If $w_2 = 1$, then $w_1 \le 3$ and $w_2 + w_1 \ge 4$ force $(w_2, w_1, w_0) = (1, 3, 4)$, so (B) gives $m_U \le 2(10) + 4(4) + 12 = 48$ ($\alpha_0 + m_U \le 160$). If $w_2 = 0$, then $w_1 \le 6$, so (A) gives $m_U \le 2(6 + 2 + 12) + 30 = 70$ ($\alpha_0 + m_U \le 182$).
+\point{7.}\emph{$b = 7, f + c = 10, p \le 2, \alpha_0 \le 118$:} $w_0 \le 4$ and $w_0 + w_2 + w_1 = 10 \Rightarrow w_2 + w_1 \ge 6$; together with $3w_2 + w_1 \le 6$, this forces $(w_2, w_1, w_0) = (0, 6, 4)$. By (B), $m_U \le 2(6) + 4(6) + 12 = 48$, giving $\alpha_0 + m_U \le 166$.
+\point{8.}\emph{$b = 8, c \ge 7, p \le 2$:} Here $w_0 = 0$, so $w_2 + w_1 = f + c \ge 7 > 6 \ge 3p \ge 3w_2 + w_1 \ge w_2 + w_1$, contradiction.
+
+In every case $2e(G) = \alpha_0 + m_U \le 182$, hence $e(G) \le 91$. $\square$
+
+
+\section{\texorpdfstring{Proof of Theorem 3: Second-Moment $C_7$-Free Edge Ceiling on $25$ Vertices}{Proof of Theorem 3: Second-Moment C7-Free Edge Ceiling on 25 Vertices}}
+
+\emph{Notation scope.} Throughout Section 6, $G = (V, E)$ is a single uncolored $C_7$-free simple graph on $|V| = 25$ vertices with $\alpha(G) \le 9$. Notice immediately two baseline facts:
+\point{$\bullet$}\emph{(Clique limit)} Every clique in $G$ has size at most $6$ (since $K_7$ contains $C_7$).
+\point{$\bullet$}\emph{(Saturation)} If $I \subseteq V$ is an independent set of size $9$, then every $x \in V \setminus I$ has at least one neighbor in $I$ (else $I \cup \{x\}$ is independent of size $10$).
+
+We call a vertex $v \in V$ a \textbf{star} if $|N(v)| = 9$ and $N(v)$ is independent. For any vertex $v$ with $A = N(v)$ and $B_0 = V \setminus (\{v\} \cup A)$, we have $|A| + |B_0| = 24$ and the vertex-split identity
+\[
+2e(G) = 2|A| + e^\to(A, A) + 2e^\to(B_0, A) + e^\to(B_0, B_0). \tag{6.1}
+\]
+
+\subsection{\texorpdfstring{Marked Subgraphs and the Degree-$9$ Star Ceiling}{Marked Subgraphs and the Degree-9 Star Ceiling}}
+
+Given a root $v \in V$, a subset $A \subseteq N(v)$, a subset $S \subseteq V$ disjoint from $\{v\} \cup A$, and a map $f : S \to A$ such that $x f(x) \in E(G)$ for every $x \in S$, we say that $(v, A, S, f)$ is a \textbf{marked system} (or that $S$ is \textbf{marked into $A$}).
+
+\textbf{Lemma 6.1 (Path Obstruction in Marked Subgraphs).} \emph{Let $(v, A, S, f)$ be a marked system in a $C_7$-free graph $G$.}
+\point{1.}\emph{For every $3$-edge simple path $a - b - c - d$ in $G[S]$, $f(a) = f(d)$.}
+\point{2.}\emph{If $d_S(x) \ge 3$ for every $x \in S$, then for every $2$-edge walk $a - b - c$ in $G[S]$, $f(a) = f(c)$.}
+\point{3.}\emph{If $d_S(x) \ge 3$ for every $x \in S$, then $G[S]$ contains no $5$-edge simple path ($P_6$).}
+
+\emph{Proof.} (1) If $f(a) \ne f(d)$, then $v - f(a) - a - b - c - d - f(d) - v$ is a $C_7$ (all seven vertices distinct since $v \notin A \cup S$, $A \cap S = \emptyset$, and $a, b, c, d \in S$ are distinct).
+(2) Assume $a \ne c$. Since $d_S(b) \ge 3$, choose $p \in N_S(b) \setminus \{a, c\}$. Since $d_S(p) \ge 3$, choose $q \in N_S(p) \setminus \{b, a\}$.
+\point{$\bullet$}If $q \ne c$: applying (1) to the $3$-edge simple paths $a - b - p - q$ and $c - b - p - q$ gives $f(a) = f(q) = f(c)$.
+\point{$\bullet$}If $q = c$ (so $pc \in E$): since $d_S(p) \ge 3$, choose $r \in N_S(p) \setminus \{b, c\}$. If $r \ne a$, applying (1) to $a - b - p - r$ and $c - b - p - r$ gives $f(a) = f(r) = f(c)$. If $r = a$ (so $pa \in E$), applying (1) to $a - p - c - b$ and $c - p - a - b$ gives $f(a) = f(b) = f(c)$.
+(3) If $x - a - b - c - d - y$ were a $5$-edge simple path in $G[S]$, then (1) on $x - a - b - c$ gives $f(x) = f(c)$ and (2) on $c - d - y$ gives $f(c) = f(y)$. Thus $u := f(x) = f(y) \in A$ closes $u - x - a - b - c - d - y - u$ into a $C_7$, contradiction. $\square$
+
+\textbf{Lemma 6.2 (Maximum Degree Four in $P_6$-Free Minimum-Degree-Three Graphs).} \emph{Let $H$ be any simple graph on a vertex set $S$ with $\delta(H) \ge 3$ containing no $5$-edge simple path ($P_6$). Then $\Delta(H) \le 4$.}
+
+\emph{Proof.} Suppose for contradiction that some $u \in S$ has $d_H(u) \ge 5$. First observe a \emph{trap property}: for every $3$-edge simple path $u - p - q - r$ in $H$, every neighbor $z \in N_H(r)$ lies in $\{u, p, q\}$. Indeed, if $z \notin \{u, p, q\}$, then $|\{p, q, r, z\}| \le 4 < 5 \le d_H(u)$, so choosing $t \in N_H(u) \setminus \{p, q, r, z\}$ yields the $5$-edge simple path $t - u - p - q - r - z$, contradiction.
+
+Using $\delta(H) \ge 3$, construct a $3$-edge simple path $u - p - q - r$ in $H$. Since $d_H(r) \ge 3$, pick $z \in N_H(r) \setminus \{p, q\}$; by the trap property on $u - p - q - r$, $z = u$, so $ur \in E(H)$. Thus $u - r - q - p$ is also a $3$-edge simple path, so by the trap property every neighbor of $p$ lies in $\{u, q, r\}$. Finally, since $d_H(u) \ge 5 > 3$, pick $t \in N_H(u) \setminus \{p, q, r\}$, and since $d_H(t) \ge 3$, pick $z \in N_H(t) \setminus \{u, q\}$. Neither $z = p$ nor $z = r$ is possible (else $t$ would lie in $N_H(p) \subseteq \{u, q, r\}$ or $N_H(r) \subseteq \{u, p, q\}$). Hence $z - t - u - p - q - r$ is a $5$-edge simple path in $H$, contradiction. $\square$
+
+\textbf{Lemma 6.3 (Marked Sparsity).} \emph{For every marked system $(v, A, S, f)$ in a $C_7$-free graph $G$, $e^\to(S, S) \le 4|S|$.}
+
+\emph{Proof.} Strong induction on $|S|$. If some $x \in S$ has $d_S(x) \le 2$, deleting $x$ drops $e^\to(S, S)$ by $2d_S(x) \le 4$ and $|S|$ by $1$. Otherwise $\delta(G[S]) \ge 3$, so Lemmas 6.1(3) and 6.2 give $\Delta(G[S]) \le 4$ and hence $e^\to(S, S) \le 4|S|$. $\square$
+
+\textbf{Lemma 6.4 (No-Shared-Column Obstruction).} \emph{Let $A \subseteq N(v)$ and $B$ be disjoint from $\{v\} \cup A$ in a $C_7$-free graph $G$. There do not exist vertices $x, y, z \in B$ with $z \notin \{x, y\}$, $xy \in E(G)$, and $d_A(z) \ge 3$, together with distinct $a, b \in A$ such that $xb, zb, ya \in E(G)$.}
+
+\emph{Proof.} Since $d_A(z) \ge 3$, choose $c \in N_A(z) \setminus \{a, b\}$. Then $v - a - y - x - b - z - c - v$ is a $C_7$. $\square$
+
+\textbf{Lemma 6.5 (Marked Cross-Edge Bound).} \emph{Let $(v, A, B, f)$ be a marked system in a $C_7$-free graph $G$, and let $X \subseteq B$ satisfy: (i) $d_A(x) \ge 3$ for every $x \in X$; and (ii) every $y \in B \setminus X$ with $d_A(y) \ge 3$ has at least one neighbor in $B$. Then}
+\[
+\displayfit{e^\to(B, A) \le |A|\max(2, |X|) + 2|B \setminus X|.}
+\]
+
+\emph{Proof.} Let $T := \{y \in B : d_A(y) \ge 3\}$, $L := \{a \in A : d_T(a) \le 2\}$, and $R_A := A \setminus L$. For any $y \in B \setminus X$ with $d_A(y) \ge 3$, choose $w \in N_B(y)$ by (ii). We claim $N_A(y) \subseteq \{f(w)\} \cup N_L(y)$: for every $b \in N_A(y) \setminus \{f(w)\}$, no vertex $z \in N_T(b) \setminus \{y, w\}$ can exist by Lemma 6.4 (applied to $y, w, z$ and $f(w), b$), so $N_T(b) \subseteq \{y, w\}$ and hence $b \in L$. Consequently, $d_A(y) \le d_L(y) + 1 \le d_L(y) + 2$ whenever $y \in Y := (B \setminus X) \cap T$.
+
+Summing over $B \setminus X$ (using $d_A(y) \le 2$ for $y \in (B \setminus X) \setminus Y$) gives $e^\to(B \setminus X, A) \le e^\to(Y, L) + 2|B \setminus X|$. Since $X \sqcup Y \subseteq T$, every $a \in L$ has $d_{X \cup Y}(a) \le 2$, so $e^\to(X, L) + e^\to(Y, L) \le 2|L|$. Meanwhile $e^\to(X, R_A) \le |R_A|\cdot |X|$. Therefore
+\[
+\displayfit{e^\to(B, A) = e^\to(X, L) + e^\to(X, R_A) + e^\to(B \setminus X, A) \le 2|L| + |R_A|\cdot |X| + 2|B \setminus X| \le |A|\max(2, |X|) + 2|B \setminus X|. \quad \square}
+\]
+
+\textbf{Proposition 6.6 (Star Ceiling).} \emph{If $G$ is a $C_7$-free graph on $25$ vertices with $\alpha(G) \le 9$ containing a star vertex $v$, then $e(G) \le 99$.}
+
+\emph{Proof.} Set $A := N(v)$ ($|A| = 9$, independent) and $B := V \setminus (\{v\} \cup A)$ ($|B| = 15$). By Saturation, every $b \in B$ has a neighbor $f(b) \in A$, giving a marked system $(v, A, B, f)$. Let $X := \{x \in B : d_A(x) \ge 3 \text{ and } d_B(x) = 0\}$ and $Y := B \setminus X$ ($|X| + |Y| = 15$).
+
+Every independent set $Z \subseteq B$ satisfies $|Z| \le 8$ (as $Z \cup \{v\}$ is independent). We claim $|X| \le 6$: if $|X| \ge 7$, then $Y$ must be a clique (any non-adjacent pair $i, j \in Y$ would form an independent set $X \cup \{i, j\} \subseteq B$ of size $|X| + 2 \ge 9$), forcing $|Y| \le 6$ by the clique limit and contradicting $|X| + |Y| = 15$.
+
+Lemma 6.5 yields $e^\to(B, A) \le 9\max(2, |X|) + 2|Y|$, while since $X$ is isolated in $B$, Lemma 6.3 on $Y$ gives $e^\to(B, B) = e^\to(Y, Y) \le 4|Y|$. Because $e^\to(A, A) = 0$, (6.1) yields
+\[
+\displayfit{2e(G) \le 18 + 18\max(2, |X|) + 8|Y| = 138 + 18\max(2, |X|) - 8|X|.}
+\]
+For $|X| \le 2$ this is at most $174 \le 198$; for $2 \le |X| \le 6$ this is $138 + 10|X| \le 198$. Hence $e(G) \le 99$. $\square$
+
+\subsection{Fans, Cores, Thin Subgraphs, and Fan Peeling}
+
+A \textbf{fan} $(v, A, B)$ in $G$ consists of a root $v$, a set of \emph{columns} $A \subseteq N(v)$, and a set of \emph{rows} $B$ disjoint from $\{v\} \cup A$. Immediately, a fan admits no $5$-edge simple path $x - a - b - c - d - y$ in $G \setminus \{v\}$ with $x, y \in A$ (else $y - v - x$ closes a $C_7$). Define the \textbf{weight} of $(A, B)$ by
+\[
+\displayfit{W(A, B) := e^\to(A, A) + 2e^\to(B, A).}
+\]
+A fan $(v, A, B)$ is a \textbf{core} if $d_A(a) + d_B(a) \ge 3$ for every $a \in A$ and $d_A(x) \ge 3$ for every $x \in B$. A core is \textbf{thin} if $d_B(a) \le 1$ for every $a \in A$, and \textbf{dense} if $d_B(a) \ge 3$ for every $a \in A$.
+
+\textbf{Lemma 6.7 (Lock, Twin, and Core Closure).} \emph{Let $(v, A, B)$ be a fan in $G$.}
+\point{1.}\emph{(Lock.) If $x \ne y \in B$, $a, b, c \in A$ are pairwise distinct, and $ab, xa, xc, yc \in E(G)$, then $N_A(y) \subseteq \{a, b, c\}$.}
+\point{2.}\emph{(Twin.) If $(v, A, B)$ is a core and the hypotheses of (1) hold, then $N_A(x) = N_A(y) = \{a, b, c\}$.}
+\point{3.}\emph{(Core closure.) In a core $(v, A, B)$, let $x \in B$ and $u \in A$ with $xu \in E(G)$.}
+\point{$\bullet$}\emph{(a)} \emph{If $d_B(u) \ge 2$, then $d_B(a) \ge 2$ for every $a \in N_A(x)$.}
+\point{$\bullet$}\emph{(b)} \emph{If $d_B(u) \ge 2$, $a \in N_A(x)$, and $b \in N_A(a)$, then $xb \in E(G)$ and $d_A(x) = 3$.}
+\point{$\bullet$}\emph{(c)} \emph{If $d_B(u) \ge 3$, then $d_B(a) \ge 3$ for every $a \in N_A(x)$.}
+
+\emph{Proof.} (1) If $w \in N_A(y) \setminus \{a, b, c\}$, then $b - a - x - c - y - w$ is a $5$-edge simple path in $G \setminus \{v\}$ between $b, w \in A$, impossible.
+(2) By (1) and $d_A(y) \ge 3$, $N_A(y) = \{a, b, c\}$; in particular $ya \in E(G)$, so swapping $x$ and $y$ gives $N_A(x) = \{a, b, c\}$.
+(3a) Suppose $d_B(a) \le 1$ (so $a \ne u$). Since $d_A(a) + d_B(a) \ge 3$, $d_A(a) \ge 2$; pick $b \in N_A(a) \setminus \{u\}$. Since $d_B(u) \ge 2$, pick $y \in N_B(u) \setminus \{x\}$. By (2) on $(x, y; a, b, u)$, $N_A(y) = \{a, b, u\}$, so $y \in N_B(a) \setminus \{x\}$, contradicting $d_B(a) \le 1$.
+(3b) Pick $c \in N_A(x) \setminus \{a, b\}$ (using $d_A(x) \ge 3$). By (3a), $d_B(c) \ge 2$; pick $y \in N_B(c) \setminus \{x\}$. By (2) on $(x, y; a, b, c)$, $N_A(x) = \{a, b, c\}$.
+(3c) Suppose $d_B(a) \le 2$ (so $a \ne u$). Since $d_A(a) + d_B(a) \ge 3$, $d_A(a) \ge 1$; pick $b \in N_A(a)$. We show $N_B(u) \subseteq N_B(a)$, contradicting $d_B(a) < 3 \le d_B(u)$: let $z \in N_B(u)$. If $b = u$ (so $au \in E$), applying (3b) to $z \in B$ with $u \in N_A(z)$ and $a \in N_A(u)$ gives $za \in E$. If $b \ne u$, then either $z = x$ (so $za \in E$), or $z \ne x$ and (2) on $(x, z; a, b, u)$ gives $N_A(z) = \{a, b, u\}$, hence $za \in E$. $\square$
+
+\textbf{Lemma 6.8 (Closed Piece Decomposition).} \emph{Let $(v, A, B)$ be a core and $s \in \{2, 3\}$. Set $P_s := \{a \in A : d_B(a) \ge s\}$ and $X_s := \{x \in B : N_A(x) \cap P_s \ne \emptyset\}$. Then no edge joins $P_s$ to $A \setminus P_s$, $P_s$ to $B \setminus X_s$, or $X_s$ to $A \setminus P_s$. Consequently, both $(v, P_s, X_s)$ and $(v, A \setminus P_s, B \setminus X_s)$ are cores and $W(A, B) = W(P_s, X_s) + W(A \setminus P_s, B \setminus X_s)$.}
+
+\emph{Proof.} No edge joins $P_s$ to $B \setminus X_s$ by definition of $X_s$. No edge joins $X_s$ to $A \setminus P_s$ by Lemma 6.7(3a) (for $s = 2$) or 6.7(3c) (for $s = 3$). If $a \in P_s$ and $b \in A$ satisfy $ab \in E$, choose $x \in N_B(a)$ (possible since $d_B(a) \ge s \ge 2$); by Lemma 6.7(3b), $xb \in E$, and then $x \in X_s$ forces $b \in P_s$. The degree conditions and weight additivity follow immediately. $\square$
+
+\textbf{Lemma 6.9 (Thin Core Bound).} \emph{Every thin core $(v, A, B)$ satisfies $W(A, B) \le 4(|A| + |B|)$.}
+
+\emph{Proof.} Form the auxiliary graph $H$ on $A \cup B$ keeping all edges of $G[A \cup B]$ that have at least one endpoint in $A$. Then $\sum_{u \in A \cup B} d_H(u) = e^\to(A, A) + 2e^\to(B, A) = W(A, B)$ and $\delta(H) \ge 3$ (by the core axioms). By Lemma 6.2, it suffices to show $H$ contains no $5$-edge simple path $x - a - b - c - w - y$.
+
+First, for distinct $x, z \in B$ in a thin core ($d_B(a) \le 1$ for all $a \in A$), observe three short prohibitions:
+\point{$\bullet$}\emph{(No $2$-edge bridge $x - a - z$)} Impossible since $d_B(a) \le 1$.
+\point{$\bullet$}\emph{(No $3$-edge bridge $x - a - b - z$ with $a, b \in A$)} Pick $c' \in N_A(x) \setminus \{a, b\}$ and $w' \in N_A(z) \setminus \{a, b\}$ (using $d_A(x), d_A(z) \ge 3$). Thinness forces $c' \ne w'$, so $c' - x - a - b - z - w'$ violates the fan path obstruction.
+\point{$\bullet$}\emph{(No $4$-edge bridge $x - a - b - c - z$ with pairwise distinct $a, b, c \in A$)} Since $d_A(c) \ge 3 - d_B(c) \ge 2$, pick $w' \in N_A(c) \setminus \{b\}$. Then $w' \ne a$ (else $x - a - c - z$ is a $3$-edge bridge). Pick $u' \in N_A(x) \setminus \{a, b\}$; then $u' \ne c$ (by thinness) and $u' \ne w'$ (else $x - u' - c - z$ is a $3$-edge bridge). Now $u' - x - a - b - c - w'$ violates the fan path obstruction.
+
+Now suppose $x - a - b - c - w - y$ is a $5$-edge simple path in $H$. If $x, y \in A$, this directly violates the fan path obstruction. Otherwise, reversing if necessary, $x \in B$. Because $H$ has no edges inside $B$, $a \in A$; by the three bridge prohibitions, none of $b, c, w$ can lie in $B$, so $a, b, c, w \in A$.
+\point{$\bullet$}If $y \in A$: pick $t \in N_A(x) \setminus \{a, b\}$. If $t = c$, then $b - a - x - c - w - y$ violates the fan path obstruction; if $t = w$, then $c - b - a - x - w - y$ violates it; if $t \notin \{c, w\}$, then $t - x - a - b - c - w$ violates it (all six vertices distinct since $t \in A \setminus \{a, b, c, w\}$).
+\point{$\bullet$}If $y \in B$: pick $u \in N_A(x) \setminus \{a, b\}$. Then $u \ne c$ (else $x - u - w - y$ is a $3$-edge bridge) and $u \ne w$ (by thinness). Thus $u - x - a - b - c - w$ violates the fan path obstruction.
+
+Hence $H$ is $P_6$-free, so $\Delta(H) \le 4$ and $W(A, B) \le 4(|A| + |B|)$. $\square$
+
+\textbf{Lemma 6.10 (Light Core Bound).} \emph{If $(v, A, B)$ is a core with $d_B(a) \le 2$ for every $a \in A$, then $W(A, B) \le 4(|A| + |B|)$.}
+
+\emph{Proof.} Apply Lemma 6.8 with $s = 2$ to decompose $(A, B)$ into $(P, X) := (P_2, X_2)$ and the thin core $(A \setminus P, B \setminus X)$. By Lemma 6.9, $W(A \setminus P, B \setminus X) \le 4(|A \setminus P| + |B \setminus X|)$. On $(P, X)$, every $a \in P$ has $d_B(a) = 2$ and hence $d_A(a) \ge 1$. Pick $x \in N_B(a)$ and $b \in N_A(a)$: by Lemma 6.7(3b), $d_A(x) = 3$ and $N_P(a) \subsetneq N_A(x)$ (since $a \in N_A(x) \setminus N_P(a)$), forcing $d_P(a) \le 2$. Thus $e^\to(P, P) \le 2|P|$. The same Lemma 6.7(3b) gives $d_P(x) \le d_A(x) = 3$ for every $x \in X$, so $e^\to(X, P) \le 3|X|$; simultaneously, counting from $P$ gives $e^\to(X, P) = e^\to(P, X) \le 2|P|$. Therefore $W(P, X) = e^\to(P, P) + 2e^\to(X, P) \le 2|P| + 2|P| + 3|X| \le 4(|P| + |X|)$. Summing completes the proof. $\square$
+
+\textbf{Lemma 6.11 (Fan Peeling and Fan Sparsity).} \emph{For every fan $(v, A, B)$ in $G$, there exist $P \subseteq A$ and $X \subseteq B$ such that $(v, P, X)$ is a dense core and}
+\[
+\displayfit{W(A, B) + 4(|P| + |X|) \le W(P, X) + 4(|A| + |B|).}
+\]
+\emph{In particular (taking $B = \emptyset$, which forces $X = P = \emptyset$), $e^\to(A, A) \le 4|A|$.}
+
+\emph{Proof.} Strong induction on $|A|$. Set $H := \{x \in B : d_A(x) \ge 3\}$. Every $x \in B \setminus H$ has $d_A(x) \le 2$, so $W(A, B) = W(A, H) + 2e^\to(B \setminus H, A) \le W(A, H) + 4|B \setminus H|$.
+\point{$\bullet$}If some $a \in A$ has $d_A(a) + d_H(a) \le 2$: deleting $a$ from $A$ gives $W(A, H) = W(A \setminus \{a\}, H) + 2(d_A(a) + d_H(a)) \le W(A \setminus \{a\}, H) + 4$. Applying induction to $(A \setminus \{a\}, H)$ gives $(P, X)$ satisfying the bound.
+\point{$\bullet$}Otherwise $(v, A, H)$ is a core. Apply Lemma 6.8 with $s = 3$ to split $(A, H)$ into the dense core $(P, X) := (P_3, X_3)$ and the light core $(A \setminus P, H \setminus X)$. By Lemma 6.10, $W(A \setminus P, H \setminus X) \le 4(|A \setminus P| + |H \setminus X|)$, yielding the claimed inequality. $\square$
+
+\subsection{Neighborhood Refinement, Layer Packing, and Dense-Core Structure}
+
+We next sharpen the edge bound inside $A \subseteq N(v)$ and analyze a \textbf{second-layer configuration} $(v, A, B)$: a fan in which $v$ has no edges to $B$ and every $x \in B$ has at least one neighbor in $A$.
+
+\textbf{Lemma 6.12 ($C_5$-Components and Sharpened Neighborhood Bounds).} \emph{Let $(v, A, B)$ be a fan in $G$.}
+\point{1.}\emph{(Isolated $C_5$.) If $T \subseteq A$ induces a $5$-cycle ($|T| = 5$), then $e^\to(T, A \setminus T) = 0$.}
+\point{2.}\emph{($C_5$-free sharpening.) If $|A| \ge 5$ and $G[A]$ is $C_5$-free, then $e^\to(A, A) \le 4|A| - 6$.}
+\point{3.}\emph{(Sharp bound for $6 \le |A| \le 9$.) If $6 \le |A| \le 9$, then $e^\to(A, A) \le 20 + (|A| - 5)(|A| - 6)$.}
+\point{4.}\emph{(Single attachment to a $C_5$.) If $C \subseteq A$ has $|C| = 5$ and contains a $5$-cycle, and $x \in B$ has a neighbor in $C$, then $d_A(x) = 1$.}
+
+\emph{Proof.} (1) Any edge $ux$ between $u \in T$ and $x \in A \setminus T$ extends around the $5$-cycle $T$ to a $5$-edge simple path in $A$, contradicting the fan path obstruction.
+(2) Strong induction on $|A| \ge 5$.
+\point{$\bullet$}\emph{Case A: $\delta(G[A]) \ge 3$.} First observe that for any $3$-edge simple path $u_1 - u_2 - u_3 - u_4$ in $G[A]$, every $u_5 \in N_A(u_4)$ lies in $\{u_1, u_2, u_3\}$: suppose $u_5 \in N_A(u_4) \setminus \{u_1, u_2, u_3\}$. By $C_5$-freeness of $G[A]$, $u_1 u_5 \notin E$. No vertex $w \in A \setminus \{u_1, u_2, u_3, u_4, u_5\}$ can be adjacent to $u_5$ (else $u_1 - u_2 - u_3 - u_4 - u_5 - w$ violates the fan path obstruction), so $N_A(u_5) \subseteq \{u_2, u_3, u_4\}$; since $d_A(u_5) \ge 3$, equality holds and in particular $u_5 u_2 \in E$. Applying the exact same reasoning to the reversed path $u_5 - u_4 - u_3 - u_2 - u_1$ forces $N_A(u_1) = \{u_2, u_3, u_4\}$, and in particular $u_1 u_3 \in E$. Then $u_1 - u_2 - u_5 - u_4 - u_3 - u_1$ is a $C_5$ in $G[A]$, contradiction.
+Now build any $3$-edge simple path $u_1 - u_2 - u_3 - u_4$ in $G[A]$ (using $\delta(G[A]) \ge 3$); picking $w \in N_A(u_4) \setminus \{u_2, u_3\}$ forces $w = u_1$, giving a $4$-cycle $T = \{u_1, u_2, u_3, u_4\}$. Applying the observation cyclically around $T$ shows $e^\to(T, A \setminus T) = 0$. Clearly $e^\to(T, T) \le 12$. Letting $R' := A \setminus T$ ($|R'| = |A| - 4 \ge 1$): if $|R'| \le 3$, then $e^\to(R', R') \le |R'|(|R'| - 1) \le 2|R'| \le 4|R'| - 2$, so $e^\to(A, A) \le 12 + 4|R'| - 2 = 4|A| - 6$; if $|R'| = 4$, then $e^\to(A, A) \le 12 + 12 = 24 < 26 = 4(8) - 6$; if $|R'| \ge 5$, induction gives $e^\to(A, A) \le 12 + (4|R'| - 6) = 4|A| - 10 < 4|A| - 6$.
+\point{$\bullet$}\emph{Case B: Some $a \in A$ has $d_A(a) \le 2$.} If $|A| \ge 6$, induction on $A \setminus \{a\}$ gives $e^\to(A, A) \le (4(|A| - 1) - 6) + 2d_A(a) \le 4|A| - 6$. If $|A| = 5$ and $e^\to(A, A) > 14$, then by parity $e^\to(A, A) \ge 16$; since $2d_A(a) \le 4$ and $e^\to(A \setminus \{a\}, A \setminus \{a\}) \le 12$, equality forces $d_A(a) = 2$ and $A \setminus \{a\}$ to be a $K_4$. Letting $b, c$ be the two neighbors of $a$ and $i, j$ the other two vertices of $K_4$, $a - b - i - j - c - a$ is a $C_5$ in $A$, contradiction.
+
+(3) If $G[A]$ contains a $5$-cycle $T$, (1) gives $e^\to(A, A) = e^\to(T, T) + e^\to(A \setminus T, A \setminus T) \le 20 + (|A| - 5)(|A| - 6)$. If $G[A]$ is $C_5$-free, (2) gives $e^\to(A, A) \le 4|A| - 6$, which for $|A| = 6, 7, 8, 9$ equals $18, 22, 26, 30 \le 20, 22, 26, 32 = 20 + (|A| - 5)(|A| - 6)$.
+
+(4) Write the $5$-cycle as $p - q - r - s - u - p$ with $xp \in E$. If $x$ had another neighbor $b \in A \setminus \{p\}$, then depending on $b$: if $b = r$, $q - r - x - p - u - s$; if $b = s$, $u - s - x - p - q - r$; if $b = q$, $q - x - p - u - s - r$; and if $b \notin \{p, q, r, s\}$ (covering both $b = u$ and $b \in A \setminus C$), $b - x - p - q - r - s$ all give $5$-edge simple paths in $G \setminus \{v\}$ with both endpoints in $A$, contradiction. $\square$
+
+\textbf{Lemma 6.13 (Weighted Layer Packing and Isolated-Row Budget).} \emph{Let $(v, A, B)$ be a second-layer configuration in $G$.}
+\point{1.}\emph{If $\delta(G[B]) \ge 3$, then $d_A(x) = 1$ for every $x \in B$.}
+\point{2.}\emph{(Weighted packing.) Let $B' \subseteq B$ have $\alpha(G[B']) \le \kappa'$, and let $w : B' \to \{1, 2\}$ satisfy: (i) $d_A(x) \le 1 \Rightarrow w(x) = 1$; and (ii) $xy \in E(G[B']) \Rightarrow w(x) + w(y) \le 3$. Then $\sum_{x \in B'} w(x) \le 5\kappa'$.}
+\point{3.}\emph{(Isolated-row budget.) If $Z \subseteq B$ consists of vertices isolated in $B$ (no edge between $Z$ and $B$), then $|Z| \le 8$, $\alpha(G[B \setminus Z]) \le 8 - |Z|$, and $|B \setminus Z| \le 5(8 - |Z|)$.}
+
+\emph{Proof.} (1) Fix $x \in B$. Using $\delta(G[B]) \ge 3$, build a $3$-edge simple path $x - a - b - c$ in $G[B]$, and choose a marking $g : B \to A$. For any $i \in N_A(x)$, modifying $g(x) := i$ still yields a valid marked system, so Lemma 6.1(1) forces $i = g(c)$; hence $N_A(x) = \{g(c)\}$.
+(2) Strong induction on $|B'|$ (trivial for $B' = \emptyset$). We find $x \in B'$ whose closed neighborhood $S := \{x\} \cup N_{B'}(x)$ has weight $\sum_{y \in S} w(y) \le 5$:
+\point{$\bullet$}If $\delta(G[B']) \ge 3$: by (1), every $y \in B'$ has $d_A(y) = 1$ and hence $w(y) = 1$; choosing any marking of $B'$ into $A$, Lemmas 6.1(3) and 6.2 give $\Delta(G[B']) \le 4$, so any $x \in B'$ has $\sum_{y \in S} w(y) = 1 + d_{B'}(x) \le 5$.
+\point{$\bullet$}Otherwise choose $x \in B'$ with $d_{B'}(x) \le 2$: each $y \in N_{B'}(x)$ has $w(y) \le 3 - w(x)$, so $\sum_{y \in S} w(y) \le w(x) + 2(3 - w(x)) = 6 - w(x) \le 5$.
+Removing $S$ leaves $\alpha(G[B' \setminus S]) \le \kappa' - 1$ (any independent set in $B' \setminus S$ extends by $x$), and induction yields $\sum_{y \in B'} w(y) \le 5 + 5(\kappa' - 1) = 5\kappa'$.
+(3) For any independent $I \subseteq B \setminus Z$, $\{v\} \cup Z \cup I$ is independent, so $1 + |Z| + |I| \le 9$, giving $|Z| \le 8$ and $\alpha(G[B \setminus Z]) \le 8 - |Z|$. Setting $w \equiv 1$ in (2) gives $|B \setminus Z| \le 5(8 - |Z|)$. $\square$
+
+\textbf{Lemma 6.14 (Dense-Core Barriers and Closure in a Layer).} \emph{Let $(v, P, X)$ be a dense core inside a second-layer configuration $(v, A, B)$ ($P \subseteq A$, $X \subseteq B$), and let $Z := \{x \in B : d_B(x) = 0\}$.}
+\point{1.}\emph{(Barrier.) If $xy \in E(G[B])$, $a \in N_P(x)$, and $b \in N_A(y)$, then $b = a$.}
+\point{2.}\emph{(Isolation.) Every $x \in B$ with $d_P(x) \ge 2$ lies in $Z$. In particular, $X \subseteq Z$ and $d_P(y) \le 1$ for every $y \in B \setminus Z$.}
+\point{3.}\emph{(Component closure.) $e^\to(P, A \setminus P) = 0$.}
+\point{4.}\emph{(Mixed-edge prohibition.) If $x \in B$ has $d_P(x) \ge 1$ and $ab \in E(G[A \setminus P])$, then $xa \notin E(G)$.}
+\point{5.}\emph{(Narrow complement bound.) If $|A \setminus P| \le 1$, then $e^\to(B \setminus Z, A) \le 5(8 - |Z|)$.}
+
+\emph{Proof.} (1) If $b \ne a$, pick $z \in N_X(a) \setminus \{x, y\}$ (using $d_X(a) \ge 3$); since $d_A(z) \ge d_P(z) \ge 3$, Lemma 6.4 on $(x, y, z; b, a)$ gives a contradiction.
+(2) If $xy \in E(G[B])$ with $d_P(x) \ge 2$, choose $b \in N_A(y)$ (from the layer property) and $a \in N_P(x) \setminus \{b\}$, contradicting (1).
+(3) Suppose $a \in P$, $b \in A \setminus P$, and $ab \in E$. Pick $x \in N_X(a)$, $c \in N_P(x) \setminus \{a, b\}$ (using $d_P(x) \ge 3$), and $y \in N_X(c) \setminus \{x\}$ (using $d_X(c) \ge 3$). By Lemma 6.7(1) on $(x, y; a, b, c)$, $N_A(y) \subseteq \{a, b, c\}$; since $b \notin P$, $N_P(y) \subseteq \{a, c\}$, contradicting $d_P(y) \ge 3$.
+(4) Suppose $xa \in E$. Pick $c \in N_P(x)$ and $y \in N_X(c) \setminus \{x\}$. By Lemma 6.7(1) on $(x, y; a, b, c)$, $N_A(y) \subseteq \{a, b, c\}$, so $N_P(y) \subseteq \{c\}$, contradicting $d_P(y) \ge 3$.
+(5) For every $x \in Y := B \setminus Z$, (2) gives $d_P(x) \le 1$, so $d_A(x) = d_P(x) + d_{A \setminus P}(x) \le 2$. Set $w(x) := \max(1, d_A(x)) \in \{1, 2\}$ on $Y$. No adjacent pair $x, y \in Y$ can both have $w(x) = w(y) = 2$ (i.e., $d_A(x) = d_A(y) = 2$): otherwise $d_P(x) \ge 2 - 1 = 1$, so picking $a \in N_P(x)$ and $b \in N_A(y) \setminus \{a\}$ contradicts (1). Applying Lemma 6.13(2)–(3) yields $e^\to(Y, A) \le \sum_{x \in Y} w(x) \le 5(8 - |Z|)$. $\square$
+
+\textbf{Lemma 6.15 (Dense-Core Sides Bound).} \emph{For every dense core $(v, P, X)$ in $G$, either $P$ is independent, or else $e^\to(P, P) \le 2|P|$ and at least one of the following holds:}
+\point{1.}$e^\to(X, P) \le 3|X|$;
+\point{2.}$e^\to(P, P) \le 6$ and $e^\to(X, P) \le 9 + (|X| - 3)(|P| - 2)$;
+\point{3.}$|P| \ge 4$ and $e^\to(X, P) \le 9 + (|X| - 3)(|P| - 4)$.
+
+\emph{Proof.} Suppose $P$ contains an edge $ab$. By Lemma 6.7(3b) (since $d_X(i) \ge 3 \ge 2$ for every $i \in P$), whenever $x \in X$ meets a vertex $i \in P$ that has a neighbor $j \in P$, we have $d_P(x) = 3$ and $xj \in E$.
+\point{$\bullet$}Every $i \in P$ satisfies $d_P(i) \le 2$: picking $x \in N_X(i)$, if $d_P(i) \ge 1$ then $N_P(i) \subsetneq N_P(x)$ (as $i \in N_P(x) \setminus N_P(i)$) while $d_P(x) = 3$. Hence $e^\to(P, P) \le 2|P|$.
+\point{$\bullet$}Let $P_+ := \{i \in P : d_P(i) \ge 1\}$ ($|P_+| \ge 2$ since $a, b \in P_+$, and $e^\to(P, P) \le 2|P_+|$). Every $x \in X$ meeting $P_+$ has $d_P(x) = 3$, and every $x \in X$ avoiding $P_+$ has $N_P(x) \subseteq P \setminus P_+$, so $d_P(x) \le \max(3, |P| - |P_+|)$.
+\point{$\bullet$}If $|P| - |P_+| \le 3$, then $d_P(x) \le 3$ for all $x \in X$, giving (1).
+\point{$\bullet$}If $|P| - |P_+| \ge 4$, pick $3$ vertices $T \subseteq N_X(a)$ ($|T| = 3$, as $d_X(a) \ge 3$). Each $x \in T$ meets $a \in P_+$ and hence has $d_P(x) = 3$, while each of the remaining $|X| - 3$ vertices of $X \setminus T$ has $d_P(x) \le |P| - |P_+|$. If $|P_+| \le 3$, then $e^\to(P, P) \le 2|P_+| \le 6$ and $|P| - |P_+| \le |P| - 2$, giving (2). If $|P_+| \ge 4$, then $|P| \ge 4$ and $|P| - |P_+| \le |P| - 4$, giving (3). $\square$
+
+We also record the two boundary configurations that require direct treatment before applying the general arithmetic bound.
+
+\textbf{Lemma 6.16 (Small-Rest and Pentagon-Rest Boundary Cases).} \emph{Let $(v, P, X)$ be a dense core inside the full second-layer configuration $(v, A, B)$ where $A = N(v)$, $B = \{u \in V \setminus (\{v\} \cup A) : d_A(u) \ge 1\}$, $v$ is not a star, and $|A| + |B| \le 24$. Set $R := A \setminus P$.}
+\emph{(a) If $|P| \ge 7$, $P$ is independent, and $|R| \le 2$, then $14|A| + e^\to(A, A) + e^\to(B, A) \le |A|^2 + 109$.}
+\emph{(b) If $|P| = 3$, $|R| = 5$, and $G[R]$ contains a $5$-cycle, then $14|A| + e^\to(A, A) + e^\to(B, A) \le |A|^2 + 109$.}
+
+\emph{Proof.} Set $Z := \{x \in B : d_B(x) = 0\}$ and $Y := B \setminus Z$. By Lemma 6.13(3), $|Z| \le 8$ and $|Y| \le 5(8 - |Z|)$. By Lemma 6.14(3), $e^\to(P, R) = 0$, so $e^\to(A, A) = e^\to(P, P) + e^\to(R, R)$.
+
+(a) We have $e^\to(A, A) = e^\to(R, R)$.
+\point{$\bullet$}\emph{Subcase 1: $A$ is independent.} Since $v$ is not a star and $\alpha(G) \le 9$, $|A| \le 8$, so $|A| \in \{7, 8\}$ and $|R| \le 1$. By Lemma 6.14(5), $e^\to(Y, A) \le 5(8 - |Z|)$, while $e^\to(Z, A) \le |Z| \cdot |A|$.
+\point{$\bullet$}If $|A| = 7$: $14(7) + 7|Z| + 5(8 - |Z|) = 138 + 2|Z| \le 154 \le 158 = 7^2 + 109$.
+\point{$\bullet$}If $|A| = 8$: we claim $|Z| \le 7$. Indeed, if $|Z| = 8$, then $|Y| \le 5(8 - 8) = 0$, so $|B| = 8$ and the set $W := V \setminus (A \cup \{v\} \cup B)$ has size $25 - 8 - 1 - 8 = 8 > 6$. By the clique limit, $W$ contains a non-adjacent pair $\{z, w\}$; since $W$ has no edges to $A$ and $A$ is independent of size $8$, $A \cup \{z, w\}$ is an independent set of size $10 > 9$, contradiction. Thus $|Z| \le 7$, giving $14(8) + 8|Z| + 5(8 - |Z|) = 152 + 3|Z| \le 173 = 8^2 + 109$.
+\point{$\bullet$}\emph{Subcase 2: $A$ is not independent.} Since $P$ is independent and $e^\to(P, R) = 0$, $R$ contains an edge $ab$, forcing $R = \{a, b\}$ ($|R| = 2$ and $e^\to(A, A) = 2$). Also $P \cup \{a\}$ is independent, so $|P| \le 8$, giving $(|P|, |A|) \in \{(7, 9), (8, 10)\}$. By Lemma 6.14(4), every $x \in B$ with $d_P(x) \ge 1$ has $d_R(x) = 0$ (so $d_A(x) = d_P(x)$), while every $x \in B$ with $d_P(x) = 0$ has $d_A(x) = d_R(x) \le 2$. Hence every $x \in Z$ has $d_A(x) \le |P|$, and every $x \in Y$ has $d_P(x) \le 1$ (Lemma 6.14(2)) and thus $d_A(x) \le 2$. Therefore $e^\to(B, A) \le |Z|\cdot |P| + 2|Y|$, where $|Y| \le \min\bigl(24 - |A| - |Z|,\; 5(8 - |Z|)\bigr)$:
+\point{$\bullet$}If $(|P|, |A|) = (7, 9)$ ($14(9) + 2 = 128$, target $9^2 + 109 = 190$): for $|Z| \le 6$, $128 + 7|Z| + 2(15 - |Z|) = 158 + 5|Z| \le 188$; for $|Z| = 7$, $|Y| \le 5$ gives $128 + 49 + 10 = 187$; for $|Z| = 8$, $|Y| = 0$ gives $128 + 56 = 184$.
+\point{$\bullet$}If $(|P|, |A|) = (8, 10)$ ($14(10) + 2 = 142$, target $10^2 + 109 = 209$): for $|Z| \le 6$, $142 + 8|Z| + 2(14 - |Z|) = 170 + 6|Z| \le 206$; for $|Z| = 7$, $|Y| \le 5$ gives $142 + 56 + 10 = 208$; for $|Z| = 8$, $|Y| = 0$ gives $142 + 64 = 206$.
+
+(b) Here $|A| = 8$, $e^\to(P, P) \le 6$, and $e^\to(R, R) \le 20$ (Lemma 6.11 on $R$). For every $x \in B$, if $x$ meets $R$ then $d_A(x) = 1$ (Lemma 6.12(4)); otherwise $d_A(x) = d_P(x)$. Thus every $x \in Z$ has $d_A(x) \le |P| = 3$ and every $x \in Y$ has $d_A(x) \le 1$ (Lemma 6.14(2)). By Lemma 6.14(2), $X \subseteq Z$, so $|Z| \ge |X| \ge 3$ (since $d_X(a) \ge 3$ for $a \in P$). Hence $e^\to(B, A) \le 3|Z| + |Y| \le 3|Z| + 5(8 - |Z|) = 40 - 2|Z| \le 34$, and $14(8) + (6 + 20) + 34 = 172 < 173 = 8^2 + 109$. $\square$
+
+\subsection{Local Second-Moment Inequality and Completion of Theorem 3}
+
+\textbf{Proposition 6.17 (Local Second-Moment Bound Outside Stars).} \emph{Let $G$ be a $C_7$-free graph on $25$ vertices with $\alpha(G) \le 9$, and let $v \in V$ be a vertex that is not a star. Writing $d := d(v)$ and $S(v) := \sum_{u \in N(v)} d(u)$, we have}
+\[
+\displayfit{13\, d + S(v) \le d^2 + 109.}
+\]
+
+\emph{Proof.} Set $A := N(v)$ ($|A| = d$) and $B := \{u \in V \setminus (\{v\} \cup A) : d_A(u) \ge 1\}$. Then $(v, A, B)$ is a second-layer configuration with $d + |B| \le 24$, and since $V \setminus (A \cup \{v\} \cup B)$ has no edges to $A$, $S(v) = e^\to(A, V) = d + e^\to(A, A) + e^\to(B, A)$. It therefore suffices to prove
+\[
+14\, d + e^\to(A, A) + e^\to(B, A) \le d^2 + 109. \tag{6.2}
+\]
+
+Apply Lemma 6.11 to the fan $(v, A, B)$ to obtain a dense core $(v, P, X)$ ($P \subseteq A$, $X \subseteq B$) with
+\[
+e^\to(A, A) + 2e^\to(B, A) + 4(|P| + |X|) \le e^\to(P, P) + 2e^\to(X, P) + 4(d + |B|). \tag{6.3}
+\]
+
+\textbf{Case 1: $P = \emptyset$.} Then $X = \emptyset$ (as $d_P(x) \ge 3$ for $x \in X$), so (6.3) gives $e^\to(A, A) + 2e^\to(B, A) \le 4(d + |B|) \le 96$, hence $e^\to(A, A) + e^\to(B, A) \le 48 + \frac{1}{2}e^\to(A, A)$.
+\point{$\bullet$}If $d \le 6$: Lemma 6.11 gives $e^\to(A, A) \le 4d$, so $14d + 48 + 2d = 16d + 48 = 12d + 4d + 48 \le (d^2 + 36) + 24 + 48 = d^2 + 108 < d^2 + 109$ (using $(d - 6)^2 \ge 0$).
+\point{$\bullet$}If $d \ge 10$: using $(d - 10)^2 \ge 0 \iff 20d \le d^2 + 100$, we have $16d + 48 \le 20d + 8 \le d^2 + 108 < d^2 + 109$.
+\point{$\bullet$}If $d \in \{7, 8, 9\}$: Lemma 6.12(3) gives $e^\to(A, A) \le 22, 26, 32$, so $14d + 48 + \frac{1}{2}e^\to(A, A)$ is bounded by $157, 173, 190$, matching $d^2 + 109 = 158, 173, 190$.
+
+\textbf{Case 2: $P \ne \emptyset$.} Set $p := |P| \ge 3$, $x := |X| \ge 3$, $R := A \setminus P$, $r := |R|$ (so $d = p + r$), and $y := |B \setminus X|$. By Lemma 6.14(2) and Lemma 6.13(3), $X \subseteq \{u \in B : d_B(u) = 0\}$, so $3 \le x \le 8$, $d + x + y \le 24$, and $y \le 5(8 - x)$. By Lemma 6.14(3), $e^\to(P, R) = 0$, so $e^\to(A, A) = j + 2q$ where $j := e^\to(P, P)$ and $q := e(G[R]) = \frac{1}{2}e^\to(R, R)$. Setting $e := e^\to(X, P)$ and $c := 2r + q$, dividing (6.3) by $2$ yields $q + e^\to(B, A) \le e + 2r + 2y$, and adding $j + q$ gives $e^\to(A, A) + e^\to(B, A) \le c + j + e + 2y$. It therefore suffices to prove
+\[
+14\, d + c + j + e + 2y \le d^2 + 109. \tag{6.4}
+\]
+
+We may assume we are not in either boundary case already resolved by Lemma 6.16. Record the upper bounds on $c = 2r + q$:
+\point{$\bullet$}Always $q \le 2r$ (Lemma 6.11 on $R$), so $c \le 4r = 4(d - p)$;
+\point{$\bullet$}For $r = 0, 1, 2, 3, 4$: $2q \le r(r - 1)$ gives $c \le 0, 2, 5, 9, 14$ respectively;
+\point{$\bullet$}When $p = 3$ and $r = 5$: $G[R]$ is $C_5$-free (else Lemma 6.16(b) applies), so Lemma 6.12(2) gives $2q \le 14$, i.e., $c \le 17$;
+\point{$\bullet$}When $r = 6$: Lemma 6.12(3) gives $2q \le 20$, i.e., $c \le 22$.
+
+Throughout, we freely use the tangent inequalities $2a d - d^2 \le a^2$ and $(2a + 1)d - d^2 \le a(a + 1)$ (for integers $a$), together with $y \le 24 - d - x$ and $y \le 5(8 - x)$. By Lemma 6.15, there are four subcases for $(j, e)$:
+
+\point{$\bullet$}\emph{Subcase (E1): $j \le 2p$ and $e \le 3x$.}
+\point{$\bullet$}If $x \in \{7, 8\}$: $y \le 5(8 - x)$ gives $2y + 3x \le 80 - 7x \le 31$, and $c + j \le 4r + 2p = 4d - 2p \le 4d - 6$, so $\text{LHS} \le 18d + 25 \le (d^2 + 81) + 25 = d^2 + 106 < d^2 + 109$.
+\point{$\bullet$}If $3 \le x \le 6$: $y \le 24 - d - x$ gives $2y + 3x \le 48 - 2d + x \le 54 - 2d$, so $\text{LHS} \le 12d + 54 + c + 2p$.
+\point{$\bullet$}If $p \ge 4$: $c + 2p \le 4d - 8$, so $\text{LHS} \le 16d + 46 \le d^2 + 109$ whenever $d \ne 8$ (as $16d - d^2 \le 63$ for $d \ne 8$). At $d = 8$, $r = 8 - p \le 4$: for $r = 0$ ($p = 8$), $c + 2p = 16 \le 22$; for $r \in \{1, 2, 3, 4\}$, $c \le 4r - 2$, so $c + 2p \le 4(8) - 2p - 2 \le 22$, giving $\text{LHS} \le 12(8) + 54 + 22 = 172 < 173 = 8^2 + 109$.
+\point{$\bullet$}If $p = 3$ ($r = d - 3$): $\text{LHS} \le 12d + 60 + c$, so we need $12d - d^2 + c \le 49$. For $d \le 6$ ($r \le 3$), $c \le 3r = 3d - 9$ gives $15d - d^2 - 9 \le 56 - 9 = 47 \le 49$. For $d = 7, 8, 9$ ($r = 4, 5, 6$), $c \le 14, 17, 22$ gives $12d - d^2 + c \le 49, 49, 49$. For $d \ge 10$, $c \le 4d - 12$ gives $16d - d^2 - 12 = 52 - (d - 8)^2 \le 48 \le 49$.
+
+\point{$\bullet$}\emph{Subcase (E2): $j \le 6$ and $e \le 9 + (x - 3)(p - 2)$.}
+Using $c \le 4(d - p)$, we have $c + j + e \le 4d + (x - 7)p + (21 - 2x)$.
+\point{$\bullet$}If $3 \le x \le 6$: $(x - 7)p + (21 - 2x) \le 3(x - 7) + 21 - 2x = x$ (since $p \ge 3$ and $x - 7 < 0$), and $y \le 24 - d - x$, giving $\text{LHS} \le 14d + (4d + x) + (48 - 2d - 2x) = 16d + 48 - x \le 16d + 45 \le d^2 + 109$.
+\point{$\bullet$}If $x = 7$: $y \le 5$ and $c + j + e \le 4d + 7$, giving $\text{LHS} \le 18d + 17 \le d^2 + 98 < d^2 + 109$.
+\point{$\bullet$}If $x = 8$: $y = 0$ and $c + j + e \le 4d + p + 5 \le 5d + 5$, giving $\text{LHS} \le 19d + 5 \le (d^2 + 90) + 5 = d^2 + 95 < d^2 + 109$.
+
+\point{$\bullet$}\emph{Subcase (E3): $p \ge 4$, $j \le 2p$, and $e \le 9 + (x - 3)(p - 4)$.}
+Using $c \le 4(d - p)$, we have $c + j + e \le 4d + (x - 5)p + (21 - 4x)$.
+\point{$\bullet$}If $x \in \{3, 4, 5\}$: $(x - 5)p + (21 - 4x) \le 4(x - 5) + 21 - 4x = 1$ (since $p \ge 4$ and $x - 5 \le 0$), and $y \le 21 - d$, giving $\text{LHS} \le 14d + (4d + 1) + (42 - 2d) = 16d + 43 \le d^2 + 107 < d^2 + 109$.
+\point{$\bullet$}If $x = 6$: $y \le 18 - d$ and $c + j + e \le 4d + p - 3 \le 5d - 3$, giving $\text{LHS} \le 17d + 33 \le (d^2 + 72) + 33 = d^2 + 105 < d^2 + 109$.
+\point{$\bullet$}If $x = 7$: $y \le 5$ and $c + j + e \le 4d + 2p - 7 \le 6d - 7$, giving $\text{LHS} \le 20d + 3 \le (d^2 + 100) + 3 = d^2 + 103 < d^2 + 109$.
+\point{$\bullet$}If $x = 8$: $y = 0$ and $c + j + e \le 4d + 3p - 11 \le 7d - 11$, giving $\text{LHS} \le 21d - 11 \le (d^2 + 110) - 11 = d^2 + 99 < d^2 + 109$.
+
+\point{$\bullet$}\emph{Subcase (Indep-P): $P$ is independent ($j = 0$, $e \le xp$).}
+First note $p \le 8$: if $p = 9$, then by Saturation every $u \in A \setminus P$ would have a neighbor in $P$, contradicting Lemma 6.14(3); hence $P = A$, making $v$ a star, contradiction. Moreover, since Lemma 6.16(a) is excluded, whenever $p \in \{7, 8\}$ we have $r \ge 3$ (and thus $d = p + r \ge p + 3$). Note $c + e \le 4d + (x - 4)p$.
+\point{$\bullet$}If $x \in \{3, 4\}$: $c + e \le 4d$ and $y \le 21 - d$, giving $\text{LHS} \le 16d + 42 \le d^2 + 106 < d^2 + 109$.
+\point{$\bullet$}If $x = 5$: $y \le 19 - d$ gives $\text{LHS} \le 16d + 38 + p \le 16d + 46 \le d^2 + 109$ for $d \ne 8$; at $d = 8$, we cannot have $p \ge 7$ (which requires $d \ge 10$), so $p \le 6$ and $\text{LHS} \le 16(8) + 38 + 6 = 172 < 173 = 8^2 + 109$.
+\point{$\bullet$}If $x = 6$: $y \le \min(18 - d, 10)$.
+\point{$\bullet$}When $p \le 6$: if $d \le 7$, $y \le 10$ gives $\text{LHS} \le 14d + (4d + 12) + 20 = 18d + 32 = d^2 + 109 - (d - 7)(d - 11) \le d^2 + 109$; if $d \ge 10$, $y \le 18 - d$ gives $\text{LHS} \le 16d + 36 + 12 = d^2 + 112 - (d - 8)^2 \le d^2 + 108 < d^2 + 109$; if $d = 8$ ($y \le 10$, target $173$), $14(8) + 20 + c + 6p = 132 + c + 6p$, and for $(p, r) = (6, 2), (5, 3), (4, 4), (3, 5)$ we have $c + 6p \le 5 + 36, 9 + 30, 14 + 24, 17 + 18 = 41, 39, 38, 35 \le 41$; if $d = 9$ ($y \le 9$, target $190$), $14(9) + 18 + c + 6p = 144 + c + 6p$, and for $(p, r) = (6, 3), (5, 4), (4, 5), (3, 6)$ we have $c + 6p \le 9 + 36, 14 + 30, 20 + 24, 22 + 18 = 45, 44, 44, 40 \le 46$.
+\point{$\bullet$}When $p \in \{7, 8\}$ (so $r \ge 3$ and $d \ge 10$): $y \le 18 - d$ gives $\text{LHS} \le 16d + 36 + 2p \le 16d + 52 = d^2 + 116 - (d - 8)^2$, which is $\le d^2 + 107$ for $d \ge 11$; at $d = 10$ we must have $(p, r) = (7, 3)$ ($c \le 9$, $y \le 8$), giving $14(10) + 9 + 42 + 16 = 207 < 209 = 10^2 + 109$.
+\point{$\bullet$}If $x = 7$: $y \le 5$ ($2y \le 10$) and $\text{LHS} \le 18d + 3p + 10$.
+\point{$\bullet$}For $p \le 6$: $\text{LHS} \le 18d + 28 \le (d^2 + 81) + 28 = d^2 + 109$.
+\point{$\bullet$}For $p = 7$ ($d \ge 10$): $\text{LHS} \le 18d + 31 = d^2 + 112 - (d - 9)^2 \le d^2 + 108$ for $d \ge 11$; at $d = 10$ ($r = 3$, $c \le 9$), $14(10) + 9 + 49 + 10 = 208 < 209 = 10^2 + 109$.
+\point{$\bullet$}For $p = 8$ ($d \ge 11$): $\text{LHS} \le 18d + 34 = d^2 + 115 - (d - 9)^2 \le d^2 + 106$ for $d \ge 12$; at $d = 11$ ($r = 3$, $c \le 9$), $14(11) + 9 + 56 + 10 = 229 < 230 = 11^2 + 109$.
+\point{$\bullet$}If $x = 8$: $y = 0$ and $\text{LHS} \le 18d + 4p$.
+\point{$\bullet$}For $p \le 6$: $\text{LHS} \le 18d + 24 \le d^2 + 105 < d^2 + 109$.
+\point{$\bullet$}For $p = 7$ ($d \ge 10$): $\text{LHS} \le 18d + 28 \le d^2 + 109$.
+\point{$\bullet$}For $p = 8$ ($d \ge 11$): $\text{LHS} \le 18d + 32 = d^2 + 113 - (d - 9)^2 \le d^2 + 113 - 4 = d^2 + 109$.
+
+Every case verifies (6.4) and therefore (6.2). $\square$
+
+\textbf{Proof of Theorem 3.} If $G$ contains a star vertex $v$, Proposition 6.6 gives $e(G) \le 99 \le 104$. Otherwise, Proposition 6.17 holds at every vertex $v \in V$. Summing $13\, d(v) + S(v) \le d(v)^2 + 109$ over all $25$ vertices and canceling $\sum_{v \in V} S(v) = \sum_{v \in V} d(v)^2$ yields
+\[
+\displayfit{26\, e(G) = 13 \sum_{v \in V} d(v) \le 25 \cdot 109 = 2725 \quad \Longrightarrow \quad e(G) \le \left\lfloor \frac{2725}{26} \right\rfloor = 104. \quad \square}
+\]
+
+
+\section{Proof of Theorem 4 and Concluding Remarks}
+
+\textbf{Proof of Theorem 4.} The lower bounds $R(C_5, C_7, C_7) \ge 25$, $R(C_5, C_9, C_9) \ge 33$, and $R(C_5, C_{11}, C_{11}) \ge 41$ follow immediately from Proposition 2.1 with $(a, b, c) = (3, 2, 3)$, $(4, 2, 4)$, and $(5, 2, 5)$, respectively.
+
+For $R(C_5, C_7, C_7) \le 25$, suppose for contradiction that $(G_0, G_1, G_2)$ is a $3$-edge-coloring of $K_{25}$ avoiding $C_5$ in $G_0$ and $C_7$ in $G_1, G_2$. By Theorem 1 ($k = 3$, using only Theorem P1), $\alpha(G_0), \alpha(G_1), \alpha(G_2) \le 9$. By Theorem 2(b), $e(G_0) \le 91$, and by Theorem 3, $e(G_1), e(G_2) \le 104$. Summing the three color classes yields
+\[
+\displayfit{300 = \binom{25}{2} = e(G_0) + e(G_1) + e(G_2) \le 91 + 104 + 104 = 299 < 300,}
+\]
+a contradiction.
+
+For $R(C_5, C_9, C_9) \le 33$, suppose for contradiction that $(G_0, G_1, G_2)$ is a $3$-edge-coloring of $K_{33}$ avoiding $C_5$ in $G_0$ and $C_9$ in $G_1, G_2$. By Theorem 1 ($k = 4$), $\alpha(G_0), \alpha(G_1), \alpha(G_2) \le 12$. By Theorem 2(a) ($k = 4$), $e(G_0) \le 172$, and by Theorem P4(a), $e(G_1), e(G_2) \le 175$. Summing yields
+\[
+\displayfit{528 = \binom{33}{2} = e(G_0) + e(G_1) + e(G_2) \le 172 + 175 + 175 = 522 < 528,}
+\]
+a contradiction.
+
+For $R(C_5, C_{11}, C_{11}) \le 41$, suppose for contradiction that $(G_0, G_1, G_2)$ is a $3$-edge-coloring of $K_{41}$ avoiding $C_5$ in $G_0$ and $C_{11}$ in $G_1, G_2$. By Theorem 1 ($k = 5$), $\alpha(G_0), \alpha(G_1), \alpha(G_2) \le 15$. By Theorem 2(a) ($k = 5$), $e(G_0) \le 273$, and by Theorem P4(b), $e(G_1), e(G_2) \le 273$. Summing yields
+\[
+\displayfit{820 = \binom{41}{2} = e(G_0) + e(G_1) + e(G_2) \le 273 + 273 + 273 = 819 < 820,}
+\]
+a contradiction. $\square$
+
+\subsection*{Concluding Remarks}
+
+\point{1.}\textbf{Scaling of the second-moment $C_5$-free bound for $k \ge 6$.} For $k \ge 5$, Theorem 2(a) yields
+\[
+\displayfit{e(G_0) \le \left\lfloor \frac{3k(k - 1)(8k + 1)}{2k - 1} \right\rfloor = \left\lfloor 12k^2 - \frac{9}{2}k - \frac{15}{4} - \frac{15}{4(2k - 1)} \right\rfloor.}
+\]
+Compared with the average per color class $\frac{1}{3}\binom{8k+1}{2} = \frac{32}{3}k^2 + \frac{4}{3}k$, the two curves cross between $k = 5$ (where $273 < 273.\overline{3}$) and $k = 6$ (where the formula gives $400 > 392$). Theorem 1 holds uniformly for all $k \ge 3$ and rules out bipartiteness of every color class (since any bipartite graph on $8k + 1$ vertices has independence number at least $4k + 1 > 3k$); extending the edge-counting proof of $R(C_5, C_{2k+1}, C_{2k+1}) = 8k + 1$ to $k \ge 6$ therefore requires a sharper $C_5$-free edge bound under $\alpha(G_0) \le 3k$ whose leading coefficient lies below $\frac{32}{3}k^2$.
+\point{2.}\textbf{Formal verification.} Theorems 1, 2, 3, and 4—including all three exact Ramsey equalities, their definition-free upper and lower bounds on $K_{25}/K_{24}$, $K_{33}/K_{32}$, and $K_{41}/K_{40}$, both cases of the Asymmetric Strong Bridge ($k \ge 4$ and $k = 3$), both $C_5$-free edge ceilings, the $C_7$-free edge ceiling at order $25$, Proposition 2.1, and the companion theorems P1–P4—have been formally verified in Lean 4.33.1 with Mathlib, depending solely on the three standard axioms of dependent type theory (propositional extensionality, quotients, and the axiom of choice), with no unproved assumptions and no external computational oracle.
+
+
+
+\section*{Acknowledgments and Use of Automated Tools}
+The author directed the problem formulation, proof strategy, literature checks, and verification pipeline, and takes full responsibility for the mathematical content of this paper. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used to assist with proof search, case analysis, drafting, adversarial review, and Lean~4 formalization. No step of the main theorem relies on trusting any AI-generated text: the complete proof is independently machine-checked by the unmodified Lean~4.33.1 kernel using only the standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and all companion scripts and source files are publicly archived for reproducible verification.
+
+\begin{thebibliography}{SYWLX06}
+\bibitem[BE73]{BE73} J. A. Bondy and P. Erdős, \emph{Ramsey numbers for cycles in graphs}, J. Combin. Theory Ser. B \textbf{14} (1973), 46–54.
+
+\bibitem[EFRS76]{EFRS76} P. Erdős, R. J. Faudree, C. C. Rousseau, and R. H. Schelp, \emph{Generalized Ramsey theory for multiple colors}, J. Combin. Theory Ser. B \textbf{20} (1976), 250–264.
+
+\bibitem[Fer15]{Fer15} D. G. Ferguson, \emph{Topics in Graph Colouring and Graph Structures}, Ph.D. thesis, London School of Economics (2013); also \emph{The Ramsey number of mixed-parity cycles I, II and III}, arXiv:1508.07154, 1508.07171, and 1508.07176 (2015).
+
+\bibitem[FŁ18]{FL18} A. Figaj and T. Łuczak, \emph{The Ramsey number for a triple of long cycles}, Combinatorica \textbf{38} (2018), 827–845.
+
+\bibitem[FS74]{FS74} R. J. Faudree and R. H. Schelp, \emph{All Ramsey numbers for cycles in graphs}, Discrete Math. \textbf{8} (1974), 313–329.
+
+\bibitem[FSS03]{FSS03} R. J. Faudree, A. Schelten, and I. Schiermeyer, \emph{The Ramsey number $r(C_7, C_7, C_7)$}, Discuss. Math. Graph Theory \textbf{23} (2003), 141–158.
+
+\bibitem[Han18]{Han18} M. Hansson, \emph{On generalized Ramsey numbers for two sets of cycles}, Discrete Appl. Math. \textbf{238} (2018), 86–94 (arXiv:1605.04301).
+
+\bibitem[JS21]{JS21} M. Jenssen and J. Skokan, \emph{Exact Ramsey numbers of odd cycles via nonlinear optimisation}, Adv. Math. \textbf{376} (2021), 107444.
+
+\bibitem[KR01]{KR01} G. Károlyi and V. Rosta, \emph{Generalized and geometric Ramsey numbers for cycles}, Theoret. Comput. Sci. \textbf{263} (2001), 87–98.
+
+\bibitem[KSS05]{KSS05} Y. Kohayakawa, M. Simonovits, and J. Skokan, \emph{The 3-colored Ramsey number of odd cycles}, Electron. Notes Discrete Math. \textbf{19} (2005), 397–402.
+
+\bibitem[KSS08]{KSS08} Y. Kohayakawa, M. Simonovits, and J. Skokan, \emph{The 3-colored Ramsey number of odd cycles}, Research Report LSE-CDAM-2008-16, Centre for Discrete and Applicable Mathematics, London School of Economics (2008).
+
+\bibitem[LP21]{LP21} B. Lidický and F. Pfender, \emph{Semidefinite programming and Ramsey numbers}, SIAM J. Discrete Math. \textbf{35}(4) (2021), 2328–2344.
+
+\bibitem[Łuc99]{Luc99} T. Łuczak, \emph{$R(C_n, C_n, C_n) \le (4 + o(1))n$}, J. Combin. Theory Ser. B \textbf{75} (1999), 174–187.
+
+\bibitem[NS08]{NS08} V. Nikiforov and R. H. Schelp, \emph{Cycles and stability}, J. Combin. Theory Ser. B \textbf{98} (2008), 69–84.
+
+\bibitem[Rad26]{Rad26} S. P. Radziszowski, \emph{Small Ramsey Numbers}, Electron. J. Combin., Dynamic Survey DS1, Revision 18 (April 24, 2026).
+
+\bibitem[Ros73]{Ros73} V. Rosta, \emph{On a Ramsey-type problem of J. A. Bondy and P. Erdős, I \& II}, J. Combin. Theory Ser. B \textbf{15} (1973), 94–104 and 105–120.
+
+\bibitem[SYWLX06]{SYWLX06} Y. Sun, Y. Yang, W. Wang, B. Li, and F. Xu, \emph{Study of three color Ramsey numbers $R(C_{m_1}, C_{m_2}, C_{m_3})$} (in Chinese), J. Dalian Univ. Technol. \textbf{46} (2006), 428–433.
+
+\bibitem[Tse07]{Tse07} K. K. Tse, \emph{A note on some Ramsey numbers $R(C_p, C_q, C_r)$}, J. Combin. Math. Combin. Comput. \textbf{62} (2007), 189–192.
+
+\bibitem[WC21]{WC21} L. Wang and Y. Chen, \emph{The Ramsey numbers of two sets of cycles}, J. Graph Theory \textbf{96}(1) (2021), 129–136.
+
+\bibitem[Wes25]{Wes25} W. J. Wesley, \emph{New bounds for some small multicolor Ramsey numbers}, preprint, arXiv:2509.03784 (2025).
+
+\bibitem[YR92]{YR92} Y. Yang and P. Rowlinson, \emph{On the third Ramsey numbers of graphs with five edges}, J. Combin. Math. Combin. Comput. \textbf{11} (1992), 213–222.
+
+\bibitem[ZBC16]{ZBC16} Y. Zhang, H. Broersma, and Y. Chen, \emph{On star-critical and upper size Ramsey numbers}, Discrete Appl. Math. \textbf{202} (2016), 174–180.
+
+\bibitem[Russell]{Russell} A.~J.~D.~Russell, \emph{A Regularity-Free Resolution of the Bondy–Erdős Three-Color Cycle Ramsey Conjecture}, companion paper (2026).
+
+\end{thebibliography}
+\end{document}
