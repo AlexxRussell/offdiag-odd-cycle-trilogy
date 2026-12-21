@@ -12,11 +12,11 @@ project:
     (Theorems 2 and 3) together with companion extremal bounds for C_9-free graphs at order 33 and
     C_11-free graphs at order 41 (Theorem P4 from the companion Erdos Problem 556 paper) then bound
     the three colour classes so that the sum of the three edge ceilings is strictly less than the
-    total number of edges in K_{8k+1} (91 + 104 + 104 = 299 < 300, 172 + 175 + 175 = 522 < 528,
+    total number of edges in K_{8k+1} (91 + 104 + 104 = 299 < 300, 177 + 175 + 175 = 527 < 528,
     and 273 + 273 + 273 = 819 < 820). Four-block constructions (Proposition 2.1) yield the matching
     lower bounds. Both the offDiagRamsey3 equalities and explicit symmetric-colouring upper and
     lower bounds are formally verified; orders 33 and 41 rely on in-Lean finite certificate checks
-    for ten-cycle configurations and chord bounds on shortest long odd cycles.
+    for cycle configurations, chord bounds, and exterior attachments.
   authors:
     - "Alexander J. D. Russell"
   license: "MIT"
@@ -63,10 +63,11 @@ status:
     formulations of the corresponding symmetric edge-colouring upper and lower bounds. All
     companion stability and edge-ceiling modules are included directly in OffDiagTrilogy/. The
     order-25 proof uses no finite certificate checks. The order-33 exact equality and explicit
-    upper bound rely on in-Lean finite certificate checks on ten-cycle configurations
-    (OffDiagTrilogy/C10Cert*), and the order-41 exact equality and explicit upper bound rely on
-    in-Lean finite certificate checks bounding chords of shortest long odd cycles
-    (OffDiagTrilogy/C11Cert*, OffDiagTrilogy/C11Brandt*).
+    upper bound rely on finite certificate checks for ten-cycle configurations (C10Cert*) and
+    chord tables for cycles of lengths 11 through 14 (ChordTableCert) when the 23-vertex subgraph
+    has no ten-cycle. The order-41 exact equality and explicit upper bound use chord-bound
+    checks, a check of how an exterior triangle attaches to a 12-cycle (C11BrandtTriangle), and
+    exterior-neighbourhood checks around 13- and 15-cycles (C11Late).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -97,7 +98,8 @@ fidelity:
     trilogy_r_c5_c9_c9_eq_33, and trilogy_r_c5_c11_c11_eq_41). The six raw colouring theorems are
     explicit Lean formulations of the corresponding upper and lower bounds (Proposition 2.1 and
     Section 7, Concluding Remarks item 2) stated directly in terms of symmetric colourings
-    Fin N -> Fin N -> Fin 3 and injective cycles.
+    Fin N -> Fin N -> Fin 3 and injective cycles. At order 33 the manuscript uses a colour-0
+    edge ceiling of 172. The Lean proof uses 177 and obtains 177 + 175 + 175 = 527 < 528.
 
 review:
   status: "self-assessed"
@@ -120,12 +122,12 @@ alignment:
       lean: "OffDiagOdd.trilogy_r_c5_c9_c9_eq_33"
       module: "OffDiagTrilogySolution"
       status: "proved"
-      note: "Exact offDiagRamsey3 equality; relies on companion C_9-free finite certificate checks on ten-cycle configurations."
+      note: "Exact offDiagRamsey3 equality. The upper bound uses ten-cycle certificates and chord tables for lengths 11 through 14 when the 23-vertex subgraph has no ten-cycle."
     - source: "Theorem 4 (third equality): R(C_5, C_11, C_11) = 41"
       lean: "OffDiagOdd.trilogy_r_c5_c11_c11_eq_41"
       module: "OffDiagTrilogySolution"
       status: "proved"
-      note: "Exact offDiagRamsey3 equality; relies on companion C_11-free finite certificate checks bounding chords of shortest long odd cycles."
+      note: "Exact offDiagRamsey3 equality. The upper bound uses chord bounds, checks of an exterior triangle's attachments to a 12-cycle, and exterior-neighbourhood checks for 13- and 15-cycles."
     - source: "Theorem 4 / Section 7 Remark 2: explicit upper bound R(C_5, C_7, C_7) <= 25"
       lean: "OffDiagOdd.trilogy_raw_upper_c5_c7_c7"
       module: "OffDiagTrilogySolution"
@@ -140,7 +142,7 @@ alignment:
       lean: "OffDiagOdd.trilogy_raw_upper_c5_c9_c9"
       module: "OffDiagTrilogySolution"
       status: "proved"
-      note: "Explicit Lean formulation of the order-33 upper bound for symmetric 3-colourings of K_33; relies on in-Lean ten-cycle finite certificate checks."
+      note: "Explicit upper bound for symmetric 3-colourings of K_33. It uses the 177 + 175 + 175 edge ceiling, ten-cycle certificates, and the 11- through 14-cycle chord tables."
     - source: "Proposition 2.1 / Section 7 Remark 2: explicit lower bound R(C_5, C_9, C_9) > 32"
       lean: "OffDiagOdd.trilogy_raw_lower_c5_c9_c9"
       module: "OffDiagTrilogySolution"
@@ -150,7 +152,7 @@ alignment:
       lean: "OffDiagOdd.trilogy_raw_upper_c5_c11_c11"
       module: "OffDiagTrilogySolution"
       status: "proved"
-      note: "Explicit Lean formulation of the order-41 upper bound for symmetric 3-colourings of K_41; relies on in-Lean chord-bound finite certificate checks."
+      note: "Explicit upper bound for symmetric 3-colourings of K_41. It uses chord bounds, exterior triangle attachments to a 12-cycle, and exterior-neighbourhood checks for 13- and 15-cycles."
     - source: "Proposition 2.1 / Section 7 Remark 2: explicit lower bound R(C_5, C_11, C_11) > 40"
       lean: "OffDiagOdd.trilogy_raw_lower_c5_c11_c11"
       module: "OffDiagTrilogySolution"
